@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>뉴스는 알고 있었다 — 반도체 정책 10개의 기록</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<style>
+  :root{
+    --nlp:#2f73bd; --car:#c74335; --neg:#bd6f23; --d0:#8a94a3;
+    --ink:#17202b; --sub:#5a6675; --mut:#98a2af;
+    --bg:#fdfdfc; --line:#e6eaf0;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+    overflow-x:hidden;
+  }
+
+  /* ================= intro ================= */
+  header.intro{
+    min-height:92vh; display:flex; flex-direction:column; justify-content:center;
+    max-width:760px; margin:0 auto; padding:80px 24px 40px; text-align:center;
+  }
+  .kicker{
+    font-size:13px; font-weight:800; letter-spacing:.14em; color:var(--nlp);
+    text-transform:uppercase; margin-bottom:22px;
+  }
+  h1{font-size:clamp(34px,6vw,58px); font-weight:900; letter-spacing:-.04em; line-height:1.16}
+  .intro p.deck{
+    font-size:clamp(16px,2.2vw,19px); color:var(--sub); margin:26px auto 0; max-width:560px;
+  }
+  .scroll-cue{
+    margin-top:64px; color:var(--mut); font-size:13px; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .scroll-cue .arr{animation:bob 1.6s ease-in-out infinite; font-size:18px}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+
+  /* ================= scrolly ================= */
+  .scrolly{position:relative}
+  .stage{
+    position:sticky; top:0; height:100vh; width:100%;
+    overflow:hidden;
+  }
+  canvas#cv{position:absolute; inset:0; width:100%; height:100%; display:block}
+
+  /* overlay HUD inside stage */
+  .hud{position:absolute; inset:0; pointer-events:none}
+  .hud .chart-title{
+    position:absolute; left:50%; transform:translateX(-50%); top:7%;
+    text-align:center; opacity:0; transition:opacity .5s;
+    background:rgba(253,253,252,.88); padding:6px 18px; border-radius:12px;
+  }
+  .hud .chart-title.show{opacity:1}
+  .hud .chart-title .t{font-size:17px; font-weight:800}
+  .hud .chart-title .s{font-size:12.5px; color:var(--sub); font-weight:600}
+  .hud .final{
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; opacity:0; transition:opacity .7s;
+  }
+  .hud .final.show{opacity:1}
+  .hud .final .huge{
+    font-size:clamp(90px,18vw,220px); font-weight:900; letter-spacing:-.05em; line-height:.95;
+    background:linear-gradient(180deg,#1a4f8c,#2f73bd);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hud .final .cap{font-size:clamp(16px,2.4vw,22px); font-weight:800; margin-top:14px}
+  .hud .final .sub{font-size:14px; color:var(--sub); margin-top:6px}
+
+  .steps{position:relative; z-index:5; pointer-events:none}
+  .step{
+    min-height:95vh; display:flex; align-items:center; justify-content:center;
+    padding:0 24px;
+  }
+  .step:last-child{min-height:110vh}
+  .step .card{
+    pointer-events:auto; max-width:380px; background:rgba(255,255,255,.94);
+    backdrop-filter:blur(6px);
+    border:1px solid var(--line); border-radius:16px; padding:22px 26px;
+    box-shadow:0 4px 24px rgba(23,32,43,.09);
+    opacity:.35; transform:translateY(10px); transition:opacity .4s, transform .4s;
+  }
+  .step.active .card{opacity:1; transform:none}
+  .step .card .n{
+    font-size:11px; font-weight:800; letter-spacing:.12em; color:var(--mut); margin-bottom:8px;
+  }
+  .step .card h3{font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.35; margin-bottom:8px}
+  .step .card p{font-size:14.5px; color:var(--sub)}
+  .step .card b{color:var(--ink); font-weight:800}
+  .step .card .blue{color:var(--nlp); font-weight:800}
+  .step .card .red{color:var(--car); font-weight:800}
+  .step .card .org{color:var(--neg); font-weight:800}
+
+  /* ================= explorer ================= */
+  .explorer{max-width:1060px; margin:0 auto; padding:90px 24px 80px}
+  .explorer .ex-kicker{font-size:13px; font-weight:800; letter-spacing:.12em; color:var(--nlp); text-transform:uppercase}
+  .explorer h2{font-size:clamp(24px,3.6vw,34px); font-weight:900; letter-spacing:-.03em; margin:8px 0 6px}
+  .explorer .lead{color:var(--sub); font-size:15.5px; margin-bottom:30px; max-width:600px}
+
+  .excard{
+    background:#fff; border:1px solid var(--line); border-radius:20px;
+    box-shadow:0 1px 2px rgba(23,32,43,.05),0 8px 28px rgba(23,32,43,.06);
+    padding:24px 26px 16px;
+  }
+  .ex-head{display:flex; justify-content:space-between; gap:14px; align-items:flex-start; flex-wrap:wrap}
+  .ex-title{font-size:19px; font-weight:800; display:flex; align-items:center; gap:10px}
+  .ex-title .code{font-size:12px; font-weight:800; color:#fff; background:var(--nlp); padding:3px 9px; border-radius:7px}
+  .ex-meta{font-size:13px; color:var(--sub); margin-top:4px}
+  .ex-meta b{color:var(--ink)}
+  #exChart{width:100%; height:360px}
+  .ex-story{
+    margin:2px 0 8px; padding:13px 17px; background:#f2f6fb; border-radius:12px;
+    font-size:14px; line-height:1.6; border-left:4px solid var(--nlp);
+  }
+  .legend{display:flex; gap:18px; margin:12px 2px 0; font-size:13px; color:var(--sub); font-weight:600; flex-wrap:wrap}
+  .legend .key{display:inline-flex; align-items:center; gap:7px}
+  .legend .sw{width:18px; height:3px; border-radius:2px; display:inline-block}
+
+  .thumbs{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:16px}
+  .thumb{
+    background:#fff; border:1.5px solid var(--line); border-radius:14px;
+    padding:12px 12px 8px; cursor:pointer; transition:.18s;
+  }
+  .thumb:hover{transform:translateY(-3px); box-shadow:0 8px 22px rgba(23,32,43,.1); border-color:#c9d6e6}
+  .thumb.on{border-color:var(--nlp); box-shadow:0 4px 18px rgba(47,115,189,.16)}
+  .thumb .t-code{font-size:11px; font-weight:800; color:var(--mut)}
+  .thumb.on .t-code{color:var(--nlp)}
+  .thumb .t-name{font-size:12.5px; font-weight:700; margin:1px 0 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .thumb svg{width:100%; height:48px; display:block}
+  .thumb .t-r{display:flex; align-items:center; gap:6px; margin-top:7px}
+  .thumb .t-r .bar{flex:1; height:4px; border-radius:2px; background:#eef1f6; overflow:hidden}
+  .thumb .t-r .bar i{display:block; height:100%; background:var(--nlp); border-radius:2px}
+  .thumb .t-r .val{font-size:11px; font-weight:700; color:var(--sub); font-variant-numeric:tabular-nums}
+
+  .foot{
+    max-width:1060px; margin:0 auto; padding:0 24px 60px;
+    font-size:12.5px; color:var(--mut); line-height:1.65;
+  }
+  .foot .rule{border-top:1px solid var(--line); padding-top:18px}
+
+  @media(max-width:640px){
+    .step .card{max-width:88vw; padding:18px 20px}
+    .thumbs{grid-template-columns:repeat(2,1fr)}
+    #exChart{height:300px}
+    .explorer{padding:64px 16px 56px}
+  }
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <div class="kicker">Interactive · 반도체 섹터</div>
+  <h1>뉴스는<br>알고 있었다</h1>
+  <p class="deck">정책 뉴스 18,534건의 언어를 AI로 읽었더니, 반도체 정책주의 방향이 보였다. 10개 정책, 10번의 기록.</p>
+  <div class="scroll-cue">스크롤해서 시작<span class="arr">↓</span></div>
+</header>
+
+<div class="scrolly" id="scrolly">
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="chart-title" id="chartTitle">
+        <div class="t" id="ctT"></div>
+        <div class="s" id="ctS"></div>
+      </div>
+      <div class="final" id="finalHud">
+        <div class="huge">10/10</div>
+        <div class="cap">반도체 정책 10개 모두, 뉴스와 주가가 같은 방향으로 움직였다</div>
+        <div class="sub">평균 정합 강도 r=0.718 · 정책 뉴스 18,534건 기반</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps" id="steps">
+    <div class="step" data-scene="0">
+      <div class="card">
+        <div class="n">01 — 재료</div>
+        <h3>점 하나가 뉴스 기사 50건입니다</h3>
+        <p>2019년 이후 반도체 정책을 다룬 기사 <b>18,534건</b>을 모았습니다. 화면의 점 <b>371개</b>가 그 전부입니다.</p>
+      </div>
+    </div>
+    <div class="step" data-scene="1">
+      <div class="card">
+        <div class="n">02 — 분류</div>
+        <h3>10개 정책으로 나눠 읽었습니다</h3>
+        <p>시스템반도체 전략부터 K칩스법까지. 원이 클수록 뉴스가 많았던 정책입니다. <b>일본 수출규제</b>가 5,695건으로 가장 뜨거웠습니다.</p>
+      </div>
+    </div>
+    <div class="step" data-scene="2">
+      <div class="card">
+        <div class="n">03 — 논조</div>
+        <h3>AI가 기사의 '시장 언어'를 읽습니다</h3>
+        <p>기사마다 시장이 이 정책을 어떻게 받아들이는지 점수를 매겼습니다. <span class="blue">파랑은 긍정</span>, <span class="org">주황은 부정</span> 흐름. 지원책엔 기대가, 규제엔 우려가 쌓입니다.</p>
+      </div>
+    </div>
+    <div class="step" data-scene="3">
+      <div class="card">
+        <div class="n">04 — 흐름</div>
+        <h3>점수를 시간순으로 쌓으면 곡선이 됩니다</h3>
+        <p>가장 정합이 뚜렷했던 <b>K칩스법 1차</b>. 발표 전부터 긍정 반응이 쌓이기 시작해 발표 후에도 계속 올라갑니다. 이것이 <span class="blue">뉴스 반응 흐름</span>입니다.</p>
+      </div>
+    </div>
+    <div class="step" data-scene="4">
+      <div class="card">
+        <div class="n">05 — 대조</div>
+        <h3>주가를 겹치면, 같은 그림이 나옵니다</h3>
+        <p><span class="red">붉은 선</span>은 K칩스법 관련 종목군이 시장보다 얼마나 더 올랐는지(누적 초과수익). 뉴스가 오르자 주가도 올랐습니다. 정합 강도 <b>r=0.942</b>.</p>
+      </div>
+    </div>
+    <div class="step" data-scene="5">
+      <div class="card">
+        <div class="n">06 — 검증</div>
+        <h3>우연일까요? 10개 전부 확인했습니다</h3>
+        <p>지원책도, 규제도, 호재도, 악재도 — <b>10개 정책 모두</b>에서 두 곡선은 같은 방향으로 움직였습니다. 부정적 뉴스가 쌓인 정책은 주가도 함께 눌렸습니다.</p>
+      </div>
+    </div>
+    <div class="step" data-scene="6">
+      <div class="card">
+        <div class="n">07 — 결론</div>
+        <h3>뉴스의 흐름을 읽으면 방향이 보입니다</h3>
+        <p>반도체 정책 10개, 10번 모두 방향 정합. 아래에서 정책 하나하나를 직접 확인해 보세요.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= explorer ================= -->
+<section class="explorer" id="explorer">
+  <div class="ex-kicker">직접 탐색하기</div>
+  <h2>정책 10개, 하나씩 확인하기</h2>
+  <p class="lead">카드를 클릭하면 해당 정책의 뉴스 흐름과 초과수익 흐름을 겹쳐 보여줍니다. 두 선은 방향 비교를 위해 0~1로 정규화했습니다.</p>
+
+  <div class="excard">
+    <div class="ex-head">
+      <div>
+        <div class="ex-title"><span class="code" id="exCode">P08</span><span id="exName">K칩스법 1차</span></div>
+        <div class="ex-meta" id="exMeta"></div>
+      </div>
+    </div>
+    <div class="legend">
+      <span class="key"><span class="sw" style="background:var(--nlp)"></span>뉴스 반응 흐름</span>
+      <span class="key"><span class="sw" style="background:var(--car)"></span>정책주 초과수익</span>
+      <span class="key"><span class="sw" style="border-top:2px dashed var(--d0); height:0; border-radius:0"></span>정책 발표일</span>
+    </div>
+    <div id="exChart"></div>
+    <div class="ex-story" id="exStory"></div>
+  </div>
+
+  <div class="thumbs" id="thumbs"></div>
+</section>
+
+<div class="foot">
+  <div class="rule">
+    방향 정합은 두 누적 흐름의 상관관계(r)로 판정하며, 인과관계나 수익 보장을 의미하지 않습니다.
+    본 화면은 특정 종목에 대한 투자 권유가 아닙니다. · 점 1개 = 기사 50건(반올림) · 자료: 정책 뉴스 121,954건 중 반도체 섹터 18,534건.
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+/* ============================================================
+   Reuters-style scrollytelling: sticky canvas + unit dots
+   ============================================================ */
+const NLP="#2f73bd", CAR="#c74335", NEG="#bd6f23", D0C="#8a94a3", INK="#17202b", SUB="#5a6675", MUT="#98a2af";
+const DOT_PER = 50;                       // 1 dot = 50 articles
+let POLS=[], SER=new Map();
+let dots=[], scene=-1, sceneT0=0;
+let W=0,H=0,DPR=1;
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+
+const fmtInt=n=>Number(n).toLocaleString("en-US");
+const fmtR=r=>Number(r).toFixed(3);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function hex2rgb(h){const n=parseInt(h.slice(1),16);return [(n>>16)&255,(n>>8)&255,n&255];}
+function mix(c1,c2,t){const a=hex2rgb(c1),b=hex2rgb(c2);return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(",")})`;}
+
+/* ---------- data ---------- */
+async function loadData(){
+  const d=await fetch("data/data.json").then(r=>r.json());
+  POLS=d.policy_alignment_status.filter(p=>p.sector==="반도체")
+    .map(p=>({...p,r:+p.r,n_ptei:+p.n_ptei,policy_n:+p.policy_n}))
+    .sort((a,b)=>a.policy_n-b.policy_n);
+  for(const row of d.plot_series){
+    const pn=+row.policy_n; if(pn>10) continue;
+    if(!SER.has(pn)) SER.set(pn,{nlp:[],car:[]});
+    SER.get(pn)[row.kind].push([+row.cal_day,+row.value]);
+  }
+  for(const[,v]of SER){v.nlp.sort((a,b)=>a[0]-b[0]);v.car.sort((a,b)=>a[0]-b[0]);}
+  POLS.forEach(p=>{
+    const s=SER.get(p.policy_n);
+    p.tone = s.nlp[s.nlp.length-1][1] >= s.nlp[0][1] ? "pos" : "neg";
+    p.dots = Math.max(1,Math.round(p.n_ptei/DOT_PER));
+  });
+}
+
+function norm(arr){
+  const vs=arr.map(d=>d[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||1;
+  return arr.map(d=>[d[0],(d[1]-mn)/rg]);
+}
+
+/* ---------- canvas sizing ---------- */
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=cv.clientWidth; H=cv.clientHeight;
+  cv.width=W*DPR; cv.height=H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(scene>=0) applyScene(scene,true);
+}
+
+/* ---------- dots ---------- */
+function makeDots(){
+  dots=[];
+  POLS.forEach((p,pi)=>{
+    for(let i=0;i<p.dots;i++){
+      dots.push({
+        pi, x:Math.random()*W, y:Math.random()*H,
+        tx:0, ty:0, r:2.6, tr:2.6,
+        c:MUT, tc:MUT, a:1, ta:1,
+        wob:Math.random()*Math.PI*2, wobAmp:.35+Math.random()*.4
+      });
+    }
+  });
+}
+
+/* ---------- scene target layouts ---------- */
+function chartArea(){
+  const m={l:Math.max(46,W*.08), r:Math.max(30,W*.07), t:H*.20, b:H*.16};
+  return {x:m.l, y:m.t, w:W-m.l-m.r, h:H-m.t-m.b};
+}
+function clusterCenters(){
+  // 2 rows x 5 cols
+  const cols=W<640?2:5, rows=Math.ceil(10/cols);
+  const gx=W/(cols+1), gy=(H*.72)/(rows+1);
+  return POLS.map((p,i)=>({
+    x:gx*(i%cols+1),
+    y:H*.16+gy*(Math.floor(i/cols)+1),
+  }));
+}
+function layoutScatter(){ dots.forEach(d=>{ d.tx=Math.random()*W; d.ty=Math.random()*H; d.tc=MUT; d.ta=.85; d.tr=2.6; }); }
+function layoutGrid(){
+  const n=dots.length, cols=Math.ceil(Math.sqrt(n*W/(H*.6)));
+  const cw=(W*.76)/cols, rows=Math.ceil(n/cols);
+  const x0=W*.12, y0=H*.5-(rows*cw)/2;
+  dots.forEach((d,i)=>{
+    d.tx=x0+(i%cols)*cw+cw/2;
+    d.ty=y0+Math.floor(i/cols)*cw+cw/2;
+    d.tc=NLP; d.ta=.9; d.tr=2.8;
+  });
+}
+function layoutClusters(colored){
+  const cs=clusterCenters();
+  let idx=0;
+  POLS.forEach((p,pi)=>{
+    const c=cs[pi], R=Math.sqrt(p.dots)*(W<640?3.4:4.6);
+    for(let i=0;i<p.dots;i++){
+      const d=dots[idx++];
+      const ang=Math.random()*Math.PI*2, rr=R*Math.sqrt(Math.random());
+      d.tx=c.x+Math.cos(ang)*rr; d.ty=c.y+Math.sin(ang)*rr;
+      d.tc=colored ? (p.tone==="pos"?NLP:NEG) : NLP;
+      d.ta=.92; d.tr=2.8;
+    }
+  });
+}
+function layoutCurve(){
+  // P08 dots morph onto its NLP curve; others park at bottom, dim
+  const A=chartArea(), s=norm(SER.get(8).nlp);
+  const p8=dots.filter(d=>POLS[d.pi].policy_n===8);
+  const rest=dots.filter(d=>POLS[d.pi].policy_n!==8);
+  p8.forEach((d,i)=>{
+    const t=i/(p8.length-1);
+    const q=s[Math.min(s.length-1,Math.floor(t*(s.length-1)))];
+    d.tx=A.x+( (q[0]+30)/120 )*A.w;
+    d.ty=A.y+(1-q[1])*A.h;
+    d.tc=NLP; d.ta=1; d.tr=3.4;
+  });
+  rest.forEach(d=>{
+    d.tx=lerp(W*.1,W*.9,Math.random());
+    d.ty=H*.96+Math.random()*20;
+    d.tc=MUT; d.ta=.18; d.tr=2.2;
+  });
+}
+function layoutFadeAll(){ dots.forEach(d=>{ d.ta=0; }); }
+
+/* ---------- line drawing helpers ---------- */
+function drawCurve(area,pts,color,progress,width){
+  const n=Math.max(2,Math.floor(pts.length*progress));
+  ctx.beginPath();
+  for(let i=0;i<n;i++){
+    const x=area.x+((pts[i][0]+30)/120)*area.w;
+    const y=area.y+(1-pts[i][1])*area.h;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.strokeStyle=color; ctx.lineWidth=width||2.2;
+  ctx.lineJoin="round"; ctx.lineCap="round"; ctx.stroke();
+}
+function drawD0(area,alpha){
+  const x=area.x+(30/120)*area.w;
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.setLineDash([4,4]); ctx.strokeStyle=D0C; ctx.lineWidth=1.3;
+  ctx.beginPath(); ctx.moveTo(x,area.y-6); ctx.lineTo(x,area.y+area.h+6); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=SUB; ctx.font="600 11px Pretendard,sans-serif"; ctx.textAlign="center";
+  ctx.fillText("정책 발표",x,area.y+area.h+22);
+  ctx.restore();
+}
+function drawAxis(area,alpha){
+  ctx.save(); ctx.globalAlpha=alpha;
+  ctx.strokeStyle="#e6eaf0"; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(area.x,area.y+area.h); ctx.lineTo(area.x+area.w,area.y+area.h); ctx.stroke();
+  ctx.fillStyle=MUT; ctx.font="600 11px Pretendard,sans-serif"; ctx.textAlign="center";
+  [[-30,"-30일"],[30,"+30일"],[60,"+60일"],[90,"+90일"]].forEach(([v,lab])=>{
+    ctx.fillText(lab,area.x+((v+30)/120)*area.w,area.y+area.h+22);
+  });
+  ctx.restore();
+}
+function drawEndLabel(area,pts,progress,label,color){
+  if(progress<1) return;
+  const q=pts[pts.length-1];
+  const x=area.x+((q[0]+30)/120)*area.w, y=area.y+(1-q[1])*area.h;
+  ctx.save();
+  ctx.fillStyle=color; ctx.font="800 12.5px Pretendard,sans-serif"; ctx.textAlign="left";
+  ctx.fillText(label,x+9,y+4);
+  ctx.restore();
+}
+
+/* ---------- small multiples (scene 5) ---------- */
+function drawMultiples(progress){
+  const cols=W<640?2:5, rows=Math.ceil(10/cols);
+  const gapX=W*.03, gapY=H*.05;
+  const areaW=W*.86, areaH=H*.62;
+  const cw=(areaW-(cols-1)*gapX)/cols, ch=(areaH-(rows-1)*gapY)/rows;
+  const x0=(W-areaW)/2, y0=H*.20;
+  POLS.forEach((p,i)=>{
+    const cellDelay=i*.06;
+    const pr=Math.max(0,Math.min(1,(progress-cellDelay)/.5));
+    if(pr<=0)return;
+    const cx=x0+(i%cols)*(cw+gapX), cy=y0+Math.floor(i/cols)*(ch+gapY);
+    const A={x:cx+6,y:cy+22,w:cw-12,h:ch-34};
+    ctx.save(); ctx.globalAlpha=pr;
+    // card bg
+    ctx.fillStyle="#fff"; ctx.strokeStyle="#e6eaf0"; ctx.lineWidth=1;
+    roundRect(cx,cy,cw,ch,10); ctx.fill(); ctx.stroke();
+    // title — truncate to fit beside the r label
+    ctx.font="700 10.5px Pretendard,sans-serif";
+    const rLab="r="+fmtR(p.r), rW=ctx.measureText(rLab).width;
+    ctx.font="700 11.5px Pretendard,sans-serif"; ctx.textAlign="left";
+    const maxW=cw-18-rW-8;
+    let nm=p.policy_code+" "+p.policy_name;
+    while(nm.length>4 && ctx.measureText(nm+"…").width>maxW) nm=nm.slice(0,-1);
+    if(nm!==p.policy_code+" "+p.policy_name) nm+="…";
+    ctx.fillStyle=INK; ctx.fillText(nm,cx+9,cy+15);
+    ctx.fillStyle=SUB; ctx.font="700 10.5px Pretendard,sans-serif"; ctx.textAlign="right";
+    ctx.fillText(rLab,cx+cw-8,cy+15);
+    // D0
+    const dx=A.x+(30/120)*A.w;
+    ctx.setLineDash([3,3]); ctx.strokeStyle="#dfe4ec"; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(dx,A.y); ctx.lineTo(dx,A.y+A.h); ctx.stroke(); ctx.setLineDash([]);
+    const s=SER.get(p.policy_n);
+    drawCurve(A,norm(s.nlp),NLP,pr,1.7);
+    drawCurve(A,norm(s.car),CAR,pr,1.7);
+    ctx.restore();
+  });
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+
+/* ---------- cluster labels (scene 1/2) ---------- */
+function drawClusterLabels(colored,alpha){
+  const cs=clusterCenters();
+  ctx.save(); ctx.globalAlpha=alpha;
+  POLS.forEach((p,i)=>{
+    const c=cs[i], R=Math.sqrt(p.dots)*(W<640?3.4:4.6);
+    ctx.fillStyle=INK; ctx.font="700 12px Pretendard,sans-serif"; ctx.textAlign="center";
+    const nm=p.policy_name.length>9?p.policy_name.slice(0,9)+"…":p.policy_name;
+    ctx.fillText(nm,c.x,c.y-R-16);
+    ctx.fillStyle=SUB; ctx.font="600 10.5px Pretendard,sans-serif";
+    let sub=fmtInt(p.n_ptei)+"건";
+    if(colored) sub=(p.tone==="pos"?"긍정 흐름":"부정 흐름")+" · "+sub;
+    ctx.fillText(sub,c.x,c.y-R-3);
+  });
+  ctx.restore();
+}
+
+/* ---------- scene application ---------- */
+const chartTitleEl=document.getElementById("chartTitle");
+function setChartTitle(t,s){ document.getElementById("ctT").textContent=t; document.getElementById("ctS").textContent=s; chartTitleEl.classList.add("show"); }
+function hideChartTitle(){ chartTitleEl.classList.remove("show"); }
+const finalHud=document.getElementById("finalHud");
+
+function applyScene(sc,instant){
+  scene=sc; sceneT0=performance.now();
+  finalHud.classList.remove("show");
+  hideChartTitle();
+  if(sc===0){ layoutScatter(); }
+  else if(sc===1){ layoutClusters(false); }
+  else if(sc===2){ layoutClusters(true); }
+  else if(sc===3){ layoutCurve(); setChartTitle("P08 K칩스법 1차 — 뉴스 반응 흐름","점(기사)이 시간순으로 쌓여 만든 곡선 · 발표 전후 -30일~+90일"); }
+  else if(sc===4){ layoutCurve(); setChartTitle("P08 K칩스법 1차 — 뉴스 vs 주가","파랑=뉴스 반응 · 빨강=시장 대비 초과수익 · r=0.942"); }
+  else if(sc===5){ layoutFadeAll(); setChartTitle("반도체 정책 10개 전부","모든 차트에서 파랑과 빨강이 같은 방향"); }
+  else if(sc===6){ layoutFadeAll(); finalHud.classList.add("show"); }
+  if(instant){ dots.forEach(d=>{d.x=d.tx;d.y=d.ty;}); }
+}
+
+/* ---------- render loop ---------- */
+function frame(now){
+  ctx.clearRect(0,0,W,H);
+  const el=(now-sceneT0)/1000;
+
+  // update & draw dots
+  const k=.075;
+  for(const d of dots){
+    d.x=lerp(d.x,d.tx,k); d.y=lerp(d.y,d.ty,k);
+    d.a=lerp(d.a,d.ta,.08); d.r=lerp(d.r,d.tr,.1);
+    // gentle wobble in early scenes
+    let wx=0,wy=0;
+    if(scene<=2){ d.wob+=.012; wx=Math.cos(d.wob)*d.wobAmp; wy=Math.sin(d.wob*1.3)*d.wobAmp; }
+    if(d.a<.01) continue;
+    // color: lerp via mix each frame is costly; simple two-step
+    ctx.globalAlpha=d.a;
+    ctx.fillStyle=(typeof d.c==="string"&&d.c===d.tc)?d.c:(d.c=d.tc);
+    ctx.beginPath(); ctx.arc(d.x+wx,d.y+wy,d.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+
+  // per-scene overlays
+  if(scene===1) drawClusterLabels(false,Math.min(1,el*1.8));
+  if(scene===2) drawClusterLabels(true,Math.min(1,el*1.8));
+  if(scene===3){
+    const A=chartArea();
+    drawAxis(A,Math.min(1,el*1.5)); drawD0(A,Math.min(1,el*1.5));
+    const pr=Math.min(1,el/1.6);
+    const s=norm(SER.get(8).nlp);
+    if(el>.9){ drawCurve(A,s,NLP,Math.min(1,(el-.9)/1.4),2.4); drawEndLabel(A,s,Math.min(1,(el-.9)/1.4),"뉴스",NLP); }
+  }
+  if(scene===4){
+    const A=chartArea();
+    drawAxis(A,1); drawD0(A,1);
+    const sn=norm(SER.get(8).nlp), sc2=norm(SER.get(8).car);
+    drawCurve(A,sn,NLP,1,2.4); drawEndLabel(A,sn,1,"뉴스",NLP);
+    const pr=Math.min(1,el/1.8);
+    drawCurve(A,sc2,CAR,pr,2.4); drawEndLabel(A,sc2,pr,"초과수익",CAR);
+  }
+  if(scene===5){ drawMultiples(Math.min(1.2,el/1.4)); }
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- scroll driver ---------- */
+const steps=[...document.querySelectorAll(".step")];
+function onScroll(){
+  const mid=window.innerHeight*.55;
+  let best=-1,bestDist=1e9;
+  steps.forEach((s,i)=>{
+    const r=s.getBoundingClientRect();
+    const c=r.top+r.height/2;
+    const dist=Math.abs(c-mid);
+    if(dist<bestDist){bestDist=dist;best=i;}
+  });
+  // before first step reaches: keep scene 0 preview (scatter)
+  const firstTop=steps[0].getBoundingClientRect().top;
+  if(firstTop>window.innerHeight){ if(scene!==0){applyScene(0);} steps.forEach(s=>s.classList.remove("active")); return; }
+  steps.forEach((s,i)=>s.classList.toggle("active",i===best));
+  const sc=+steps[best].dataset.scene;
+  if(sc!==scene) applyScene(sc);
+}
+
+/* ============================================================
+   Explorer (bottom)
+   ============================================================ */
+let exChart=null, cur=8;
+function sparkSVG(pn){
+  const s=SER.get(pn), Wv=180, Hv=48, P=3;
+  const toPath=(arr)=>{
+    const n=norm(arr);
+    return n.map((d,i)=>{
+      const x=P+(d[0]+30)/120*(Wv-2*P), y=Hv-P-d[1]*(Hv-2*P);
+      return (i?"L":"M")+x.toFixed(1)+","+y.toFixed(1);
+    }).join("");
+  };
+  const d0x=P+(30)/120*(Wv-2*P);
+  return `<svg viewBox="0 0 ${Wv} ${Hv}" preserveAspectRatio="none">
+    <line x1="${d0x}" y1="2" x2="${d0x}" y2="${Hv-2}" stroke="#dfe4ec" stroke-width="1" stroke-dasharray="3 3"/>
+    <path d="${toPath(s.nlp)}" fill="none" stroke="${NLP}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="${toPath(s.car)}" fill="none" stroke="${CAR}" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+function buildThumbs(){
+  const box=document.getElementById("thumbs");
+  box.innerHTML=POLS.map(p=>`
+    <div class="thumb ${p.policy_n===cur?"on":""}" data-pn="${p.policy_n}">
+      <div class="t-code">${p.policy_code}</div>
+      <div class="t-name">${p.policy_name}</div>
+      ${sparkSVG(p.policy_n)}
+      <div class="t-r"><span class="bar"><i style="width:${Math.round(p.r*100)}%"></i></span><span class="val">${fmtR(p.r)}</span></div>
+    </div>`).join("");
+  box.querySelectorAll(".thumb").forEach(t=>t.addEventListener("click",()=>selectPol(+t.dataset.pn)));
+}
+function exStory(p){
+  const s=SER.get(p.policy_n);
+  const dir=p.tone==="pos"?"긍정적":"부정적";
+  const carDir=s.car[s.car.length-1][1]>=0?"플러스":"마이너스";
+  let strength;
+  if(p.alignment_grade==="강한 정합") strength="두 선이 거의 겹칠 만큼 뚜렷하게";
+  else if(p.alignment_grade==="높은 정합") strength="큰 흐름이 분명하게";
+  else if(p.alignment_grade==="보통 정합") strength="전체 방향이";
+  else strength="방향만";
+  return `<b>${p.policy_name}</b> — 뉴스는 이 정책을 <b>${dir}</b>으로 받아들였고, 발표 90일 후 초과수익은 <b>${carDir}</b>로 마감했습니다. 두 흐름이 ${strength} 같은 방향입니다 (r=${fmtR(p.r)}, ${p.alignment_grade} · 기사 ${fmtInt(p.n_ptei)}건).`;
+}
+function selectPol(pn){
+  cur=pn;
+  const p=POLS.find(x=>x.policy_n===pn);
+  document.getElementById("exCode").textContent=p.policy_code;
+  document.getElementById("exName").textContent=p.policy_name;
+  document.getElementById("exMeta").innerHTML=`정책주 그룹 <b>${p.best_group}</b> · 정합 강도 <b>r=${fmtR(p.r)}</b> (${p.alignment_grade}) · 뉴스 ${fmtInt(p.n_ptei)}건`;
+  document.getElementById("exStory").innerHTML=exStory(p);
+  document.querySelectorAll(".thumb").forEach(t=>t.classList.toggle("on",+t.dataset.pn===pn));
+  renderExChart();
+}
+function renderExChart(){
+  if(!exChart) exChart=echarts.init(document.getElementById("exChart"));
+  const s=SER.get(cur);
+  const line=(name,color,data)=>({
+    name,type:"line",smooth:.25,symbol:"none",data,
+    lineStyle:{width:2,color,cap:"round"},itemStyle:{color},
+    endLabel:{show:true,formatter:name,color:SUB,fontSize:12,fontWeight:700,distance:8},
+    labelLayout:{moveOverlap:"shiftY"},animationDuration:600});
+  exChart.setOption({
+    grid:{left:14,right:80,top:16,bottom:32},
+    tooltip:{trigger:"axis",axisPointer:{type:"line",lineStyle:{color:D0C,width:1}},
+      backgroundColor:"#fff",borderColor:"#e6eaf0",padding:[10,14],textStyle:{color:INK,fontSize:12.5},
+      formatter:ps=>{
+        let out=`<div style="font-weight:800;margin-bottom:4px">발표 ${ps[0].axisValue==0?"당일":(ps[0].axisValue>0?"+"+ps[0].axisValue+"일":ps[0].axisValue+"일")}</div>`;
+        ps.forEach(x=>{ if(x.value==null||!x.seriesName)return;
+          out+=`<div style="display:flex;align-items:center;gap:7px;margin-top:2px">
+            <span style="width:14px;height:3px;border-radius:2px;background:${x.color}"></span>
+            <b style="font-variant-numeric:tabular-nums">${(+x.value[1]).toFixed(3)}</b>
+            <span style="color:#98a2af">${x.seriesName}</span></div>`; });
+        return out;
+      }},
+    xAxis:{type:"value",min:-30,max:90,
+      axisLabel:{color:MUT,fontSize:11,formatter:v=>v===0?"발표일":(v>0?"+"+v+"일":v+"일")},
+      splitLine:{show:false},axisLine:{lineStyle:{color:"#e6eaf0"}},axisTick:{show:false}},
+    yAxis:{type:"value",min:0,max:1,axisLabel:{show:false},
+      splitLine:{lineStyle:{color:"#f0f3f7"}},axisLine:{show:false},axisTick:{show:false}},
+    series:[
+      line("뉴스",NLP,norm(s.nlp)),
+      line("초과수익",CAR,norm(s.car)),
+      {type:"line",silent:true,symbol:"none",data:[],lineStyle:{opacity:0},
+        markLine:{silent:true,symbol:"none",lineStyle:{color:D0C,type:"dashed",width:1.3},
+          label:{show:false},data:[{xAxis:0}]}}
+    ]
+  },true);
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  await loadData();
+  resize(); makeDots(); applyScene(0,true);
+  window.addEventListener("resize",()=>{resize(); exChart&&exChart.resize();});
+  window.addEventListener("scroll",onScroll,{passive:true});
+  onScroll();
+  requestAnimationFrame(frame);
+  buildThumbs(); selectPol(8);
+})();
+</script>
+</body>
+</html>

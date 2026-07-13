@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>정책 뉴스의 힘 · 50대 정책 모두 방향 정합</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --semi:#2f73bd; --fin:#2a927e; --real:#bd6f23; --bio:#7b61b6; --batt:#c74335;
+    --nlp:#2f73bd; --car:#c74335; --d0:#8a94a3; --grid:#d7dde5;
+    --ink:#17202b; --sub:#5a6675; --bg:#ffffff; --bg2:#f4f6f9; --line:#e4e9f0;
+    --card:#ffffff; --shadow:0 1px 3px rgba(23,32,43,.06),0 6px 24px rgba(23,32,43,.05);
+    --nav-h:56px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.6;
+    -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* ---------- Nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; height:var(--nav-h); z-index:100;
+    background:rgba(255,255,255,.9); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line); display:flex; align-items:center;
+  }
+  nav .wrap{display:flex; align-items:center; justify-content:space-between; width:100%}
+  nav .brand{font-weight:800; font-size:15px; letter-spacing:-.02em; white-space:nowrap}
+  nav .brand b{color:var(--semi)}
+  nav ul{list-style:none; display:flex; gap:4px; flex-wrap:wrap}
+  nav a{
+    color:var(--sub); text-decoration:none; font-size:13.5px; font-weight:600;
+    padding:7px 11px; border-radius:8px; transition:.15s; white-space:nowrap;
+  }
+  nav a:hover,nav a.active{color:var(--ink); background:var(--bg2)}
+  .nav-toggle{display:none}
+
+  section{padding:88px 0 72px; border-bottom:1px solid var(--line)}
+  section:last-of-type{border-bottom:none}
+  .eyebrow{
+    display:inline-block; font-size:12.5px; font-weight:700; letter-spacing:.04em;
+    color:var(--semi); text-transform:uppercase; margin-bottom:10px;
+  }
+  h2.sec-title{font-size:30px; font-weight:800; letter-spacing:-.03em; margin-bottom:8px}
+  .sec-lead{color:var(--sub); font-size:16px; max-width:640px; margin-bottom:32px}
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .5s ease, transform .5s ease}
+  .reveal.in{opacity:1; transform:none}
+
+  /* ---------- Hero ---------- */
+  #hero{
+    padding-top:calc(var(--nav-h) + 60px); text-align:center;
+    background:radial-gradient(1200px 480px at 50% -8%, #eaf1fa 0%, #ffffff 62%);
+  }
+  .hero-badge{
+    display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:700;
+    color:var(--semi); background:#eaf1fa; border:1px solid #d3e3f6;
+    padding:6px 14px; border-radius:999px; margin-bottom:22px;
+  }
+  .hero-badge i{width:7px;height:7px;border-radius:50%;background:var(--semi);display:inline-block}
+  .fifty{
+    font-size:clamp(88px,17vw,196px); font-weight:900; line-height:.92;
+    letter-spacing:-.05em; background:linear-gradient(180deg,#1a4f8c,#2f73bd);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .fifty small{font-size:.32em; color:var(--sub); font-weight:800; -webkit-text-fill-color:var(--sub)}
+  .hero-headline{
+    font-size:clamp(20px,3.4vw,30px); font-weight:800; letter-spacing:-.03em;
+    max-width:760px; margin:18px auto 6px;
+  }
+  .hero-sub{color:var(--sub); font-size:15.5px; max-width:560px; margin:0 auto 40px}
+  .kpis{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:16px; max-width:820px; margin:0 auto;
+  }
+  .kpi{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:22px 16px; box-shadow:var(--shadow);
+  }
+  .kpi .num{font-size:32px; font-weight:900; letter-spacing:-.03em; color:var(--ink)}
+  .kpi .lab{font-size:13px; color:var(--sub); font-weight:600; margin-top:4px}
+  .collapsible{max-width:820px; margin:34px auto 0; text-align:left}
+  .collapsible button{
+    width:100%; background:var(--bg2); border:1px solid var(--line); border-radius:12px;
+    padding:14px 18px; font-family:inherit; font-size:15px; font-weight:700; color:var(--ink);
+    cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .collapsible button .chev{transition:.25s; color:var(--sub)}
+  .collapsible.open button .chev{transform:rotate(180deg)}
+  .collapsible .body{
+    max-height:0; overflow:hidden; transition:max-height .3s ease;
+    color:var(--sub); font-size:14.5px; line-height:1.7;
+  }
+  .collapsible .body p{padding:16px 18px 4px}
+
+  /* ---------- Tutorial ---------- */
+  .tut-grid{display:grid; grid-template-columns:1fr 320px; gap:28px; align-items:start}
+  .tut-chart-wrap{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:18px 18px 6px; box-shadow:var(--shadow); position:relative;
+  }
+  #tutChart{width:100%; height:400px}
+  .tut-title{font-weight:800; font-size:16px; padding:2px 4px 0}
+  .tut-title span{font-weight:600; color:var(--sub); font-size:13.5px}
+  .tut-steps{display:flex; flex-direction:column; gap:12px}
+  .tut-step{
+    border:1px solid var(--line); border-radius:14px; padding:16px 18px; cursor:pointer;
+    background:var(--card); transition:.2s; opacity:.55;
+  }
+  .tut-step.active{opacity:1; border-color:var(--semi); box-shadow:0 4px 18px rgba(47,115,189,.14)}
+  .tut-step .n{
+    width:26px;height:26px;border-radius:50%;background:var(--bg2);color:var(--sub);
+    font-weight:800; font-size:13px; display:inline-flex; align-items:center; justify-content:center;
+    margin-bottom:8px;
+  }
+  .tut-step.active .n{background:var(--semi); color:#fff}
+  .tut-step h4{font-size:15px; font-weight:800; margin-bottom:3px}
+  .tut-step p{font-size:13.5px; color:var(--sub)}
+  .tut-nav{display:flex; gap:8px; margin-top:4px}
+  .tut-nav button{
+    flex:1; padding:10px; border-radius:10px; border:1px solid var(--line); background:var(--card);
+    font-family:inherit; font-weight:700; font-size:14px; cursor:pointer; color:var(--ink);
+  }
+  .tut-nav button.primary{background:var(--semi); color:#fff; border-color:var(--semi)}
+  .tut-nav button:disabled{opacity:.4; cursor:not-allowed}
+
+  /* ---------- Grid ---------- */
+  .filter-row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:22px}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    border:1px solid var(--line); background:var(--card); border-radius:999px;
+    padding:7px 14px; font-size:13.5px; font-weight:700; cursor:pointer; color:var(--sub);
+    display:inline-flex; align-items:center; gap:7px; transition:.15s; font-family:inherit;
+  }
+  .chip .dot{width:9px;height:9px;border-radius:50%}
+  .chip.active{color:#fff; border-color:transparent}
+  .chip[data-all].active{background:var(--ink)}
+  .spacer{flex:1}
+  .sort-toggle{display:flex; gap:6px; align-items:center}
+  .sort-toggle .lab{font-size:13px; color:var(--sub); font-weight:600}
+  .sort-toggle button{
+    border:1px solid var(--line); background:var(--card); font-family:inherit;
+    padding:7px 12px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; color:var(--sub);
+  }
+  .sort-toggle button.active{background:var(--ink); color:#fff; border-color:var(--ink)}
+  .grid{display:grid; grid-template-columns:repeat(10,1fr); gap:8px}
+  .cell{
+    aspect-ratio:1/1; border-radius:11px; cursor:pointer; position:relative;
+    display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800;
+    font-size:14px; transition:transform .15s, box-shadow .15s, opacity .2s; overflow:hidden;
+  }
+  .cell:hover{transform:translateY(-3px); box-shadow:0 8px 20px rgba(23,32,43,.18); z-index:2}
+  .cell.dim{opacity:.16}
+  .cell .rlab{position:absolute; bottom:5px; right:7px; font-size:10px; font-weight:700; opacity:.85}
+  .grid-legend{display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap; font-size:12.5px; color:var(--sub)}
+  .grad{width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,rgba(47,115,189,.25),rgba(47,115,189,1))}
+
+  /* tooltip (grid) */
+  .gtip{
+    position:fixed; z-index:200; pointer-events:none; background:#fff; color:var(--ink);
+    border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow);
+    padding:12px 14px; font-size:13px; max-width:250px; opacity:0; transition:opacity .12s;
+  }
+  .gtip.show{opacity:1}
+  .gtip .tt{font-weight:800; font-size:14px; margin-bottom:6px}
+  .gtip .row{display:flex; justify-content:space-between; gap:16px; color:var(--sub)}
+  .gtip .row b{color:var(--ink); font-weight:700}
+  .gtip .sec-tag{display:inline-block; font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px; color:#fff; margin-bottom:6px}
+
+  /* ---------- Sector cards ---------- */
+  .sector-cards{display:grid; grid-template-columns:repeat(5,1fr); gap:16px}
+  .scard{
+    border:1px solid var(--line); border-radius:18px; padding:22px 20px; cursor:pointer;
+    background:var(--card); box-shadow:var(--shadow); transition:.2s; position:relative; overflow:hidden;
+  }
+  .scard:hover{transform:translateY(-4px); box-shadow:0 12px 30px rgba(23,32,43,.12)}
+  .scard .bar{position:absolute; top:0; left:0; right:0; height:5px}
+  .scard .sname{font-weight:800; font-size:16px; margin:8px 0 12px}
+  .scard .big{font-size:40px; font-weight:900; letter-spacing:-.03em; line-height:1}
+  .scard .big small{font-size:.4em; color:var(--sub); font-weight:700}
+  .scard .meta{margin-top:14px; font-size:13px; color:var(--sub); display:flex; flex-direction:column; gap:5px}
+  .scard .meta b{color:var(--ink); font-weight:700}
+  .scard .plain{margin-top:12px; font-size:12.5px; color:var(--sub); line-height:1.5; border-top:1px dashed var(--line); padding-top:10px}
+
+  /* ---------- Explorer ---------- */
+  .exp-grid{display:grid; grid-template-columns:300px 1fr; gap:24px; align-items:start}
+  .exp-list-panel{border:1px solid var(--line); border-radius:16px; background:var(--card); overflow:hidden; box-shadow:var(--shadow)}
+  .exp-search{padding:14px; border-bottom:1px solid var(--line)}
+  .exp-search input{
+    width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-family:inherit; font-size:14px; color:var(--ink); background:var(--bg2);
+  }
+  .exp-search input:focus{outline:2px solid #cfe0f5; background:#fff}
+  .exp-secfilter{display:flex; flex-wrap:wrap; gap:6px; padding:0 14px 12px}
+  .exp-secfilter .mini{
+    font-size:11.5px; font-weight:700; padding:4px 9px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--line); background:#fff; color:var(--sub); font-family:inherit;
+  }
+  .exp-secfilter .mini.active{color:#fff; border-color:transparent}
+  .exp-list{max-height:520px; overflow-y:auto}
+  .pol-item{
+    padding:11px 14px; border-bottom:1px solid var(--bg2); cursor:pointer; display:flex;
+    align-items:center; gap:10px; transition:.12s;
+  }
+  .pol-item:hover{background:var(--bg2)}
+  .pol-item.active{background:#eaf1fa}
+  .pol-item .code{font-size:11px; font-weight:800; color:#fff; padding:2px 7px; border-radius:6px; flex-shrink:0}
+  .pol-item .nm{flex:1; font-size:13.5px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pol-item .mbar{width:52px; height:6px; border-radius:3px; background:var(--bg2); overflow:hidden; flex-shrink:0}
+  .pol-item .mbar span{display:block; height:100%; border-radius:3px}
+
+  .exp-chart-panel{border:1px solid var(--line); border-radius:16px; background:var(--card); box-shadow:var(--shadow); padding:20px 22px}
+  .exp-head{display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:6px}
+  .exp-head h3{font-size:21px; font-weight:800; letter-spacing:-.02em}
+  .exp-head .subttl{font-size:13.5px; color:var(--sub); margin-top:3px}
+  .exp-controls{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+  .toggle-group{display:inline-flex; border:1px solid var(--line); border-radius:9px; overflow:hidden}
+  .toggle-group button{
+    border:none; background:#fff; font-family:inherit; padding:8px 12px; font-size:12.5px;
+    font-weight:700; cursor:pointer; color:var(--sub);
+  }
+  .toggle-group button.active{background:var(--ink); color:#fff}
+  .navbtns{display:flex; gap:6px}
+  .navbtns button{
+    border:1px solid var(--line); background:#fff; border-radius:9px; width:38px; height:36px;
+    cursor:pointer; font-size:16px; color:var(--ink); font-family:inherit;
+  }
+  .navbtns button:hover{background:var(--bg2)}
+  #expChart{width:100%; height:420px; margin-top:8px}
+  .exp-verdict{
+    margin-top:12px; padding:14px 16px; border-radius:12px; background:var(--bg2);
+    font-size:14.5px; line-height:1.6; border-left:4px solid var(--semi);
+  }
+  .exp-verdict b{font-weight:800}
+
+  /* ---------- Expert ---------- */
+  .acc{border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-bottom:14px; background:var(--card)}
+  .acc-head{
+    padding:16px 20px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;
+    font-weight:800; font-size:16px; user-select:none;
+  }
+  .acc-head .chev{color:var(--sub); transition:.25s}
+  .acc.open .acc-head .chev{transform:rotate(180deg)}
+  .acc-body{max-height:0; overflow:hidden; transition:max-height .35s ease}
+  .acc-body-inner{padding:0 20px 20px}
+  .tbl-scroll{overflow-x:auto; border:1px solid var(--line); border-radius:10px}
+  table{border-collapse:collapse; width:100%; font-size:13px; min-width:760px}
+  th,td{padding:9px 12px; text-align:left; border-bottom:1px solid var(--bg2); white-space:nowrap}
+  th{background:var(--bg2); font-weight:700; color:var(--sub); position:sticky; top:0; cursor:pointer; user-select:none}
+  th.sortable:hover{color:var(--ink)}
+  th .arr{font-size:10px; opacity:.5}
+  th.sorted .arr{opacity:1; color:var(--semi)}
+  td .code{font-weight:800; color:#fff; padding:2px 7px; border-radius:5px; font-size:11px}
+  td .badge{font-size:11px; font-weight:700; padding:2px 8px; border-radius:6px}
+  tbody tr:hover{background:var(--bg2)}
+  .method-block h4{font-size:15px; font-weight:800; margin:16px 0 6px}
+  .method-block p, .method-block li{font-size:14px; color:var(--sub); line-height:1.7}
+  .method-block ul{padding-left:20px}
+  .disclaimer{
+    margin-top:18px; padding:16px 18px; border-radius:12px; background:#fbf4ee;
+    border:1px solid #f0dcc7; color:#8a5a22; font-size:13.5px; line-height:1.6;
+  }
+
+  /* ---------- term tooltip ---------- */
+  .term{border-bottom:1.5px dotted var(--semi); cursor:help; position:relative; font-weight:700; color:var(--ink)}
+  .term:focus{outline:none}
+  #termtip{
+    position:fixed; z-index:300; background:var(--ink); color:#fff; border-radius:10px;
+    padding:11px 14px; font-size:13px; line-height:1.55; max-width:280px; box-shadow:var(--shadow);
+    opacity:0; pointer-events:none; transition:opacity .12s; font-weight:500;
+  }
+  #termtip.show{opacity:1}
+  #termtip b{color:#fff}
+
+  footer{padding:40px 0; text-align:center; color:var(--sub); font-size:13px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:960px){
+    .tut-grid{grid-template-columns:1fr}
+    .exp-grid{grid-template-columns:1fr}
+    .exp-list{max-height:300px}
+    .sector-cards{grid-template-columns:repeat(2,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    nav ul{display:none; position:absolute; top:var(--nav-h); left:0; right:0; background:#fff;
+      flex-direction:column; padding:10px 16px; border-bottom:1px solid var(--line); box-shadow:var(--shadow)}
+    nav ul.open{display:flex}
+    .nav-toggle{display:inline-flex; background:none; border:1px solid var(--line); border-radius:8px;
+      padding:7px 10px; cursor:pointer; font-size:18px; color:var(--ink)}
+    section{padding:64px 0 52px}
+    h2.sec-title{font-size:24px}
+    .grid{grid-template-columns:repeat(5,1fr); gap:6px}
+    .cell{border-radius:9px; font-size:12px}
+    .sector-cards{grid-template-columns:1fr}
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpi .num{font-size:26px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">정책 뉴스의 힘 · <b>50/50</b></div>
+    <button class="nav-toggle" aria-label="메뉴">☰</button>
+    <ul id="navlist">
+      <li><a href="#hero">결과 요약</a></li>
+      <li><a href="#tutorial">읽는 법</a></li>
+      <li><a href="#map">정합 지도</a></li>
+      <li><a href="#sectors">섹터</a></li>
+      <li><a href="#explorer">정책 탐색</a></li>
+      <li><a href="#expert">방법론</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===== Section 1: Hero ===== -->
+<section id="hero">
+  <div class="wrap">
+    <div class="hero-badge reveal"><i></i>정책 뉴스 121,954건 NLP 분석</div>
+    <div class="fifty reveal">50<small>/50</small></div>
+    <h1 class="hero-headline reveal">50개 정책 모두, 뉴스 흐름과 주가 초과수익 흐름이 같은 방향으로 움직였다</h1>
+    <p class="hero-sub reveal">정책 뉴스의 흐름을 읽으면 정책주의 초과수익 방향이 보인다.</p>
+
+    <div class="kpis reveal">
+      <div class="kpi"><div class="num" data-count="121954" data-suffix="건">0</div><div class="lab">정책 관련 뉴스</div></div>
+      <div class="kpi"><div class="num" data-count="5" data-suffix="개">0</div><div class="lab">분석 섹터</div></div>
+      <div class="kpi"><div class="num" data-count="50" data-suffix="개">0</div><div class="lab">주요 경제정책</div></div>
+      <div class="kpi"><div class="num" data-count="0.706" data-prefix="r=" data-dec="3">0</div><div class="lab">평균 정합 상관계수</div></div>
+    </div>
+
+    <div class="collapsible reveal" id="heroCollapse">
+      <button>어떻게 확인했나요? <span class="chev">▾</span></button>
+      <div class="body">
+        <p>정책 발표 전후 뉴스에서 시장 반응 언어를 AI로 추출해 누적한 흐름(<span class="term" data-term="nlp">NLP 누적흐름</span>, 파란 선)과, 관련 종목군의 시장 대비 초과수익 누적치(<span class="term" data-term="car">CAR</span>, 붉은 선)의 방향을 비교했습니다. 50개 정책 전부에서 두 흐름이 같은 방향으로 <span class="term" data-term="align">방향 정합</span>했습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section 2: Tutorial ===== -->
+<section id="tutorial">
+  <div class="wrap">
+    <span class="eyebrow reveal">30초 튜토리얼</span>
+    <h2 class="sec-title reveal">차트 읽는 법 배우기</h2>
+    <p class="sec-lead reveal">가장 정합이 뚜렷했던 <b>P23 8·31 대책</b>(r=0.959)으로 세 가지만 익히면, 이후 50개 차트를 스스로 읽을 수 있습니다.</p>
+    <div class="tut-grid reveal">
+      <div class="tut-chart-wrap">
+        <div class="tut-title">P23 8·31 대책 <span>· 부동산/건설 · 복합 정책반응 신호 · r=0.959</span></div>
+        <div id="tutChart"></div>
+      </div>
+      <div>
+        <div class="tut-steps">
+          <div class="tut-step active" data-step="0">
+            <div class="n">1</div><h4>회색 점선 = <span class="term" data-term="d0">정책 발표일 D0</span></h4>
+            <p>가로축 0일 지점이 정책이 발표된 날입니다.</p>
+          </div>
+          <div class="tut-step" data-step="1">
+            <div class="n">2</div><h4>파란 선 = 뉴스 반응</h4>
+            <p>뉴스가 정책을 어떻게 받아들였는지(<span class="term" data-term="nlp">NLP 누적흐름</span>)를 보여줍니다.</p>
+          </div>
+          <div class="tut-step" data-step="2">
+            <div class="n">3</div><h4>붉은 선 = 초과수익</h4>
+            <p>정책 관련 주식이 시장보다 얼마나 더 올랐는지(<span class="term" data-term="car">CAR</span>)를 보여줍니다.</p>
+          </div>
+        </div>
+        <div class="tut-nav">
+          <button id="tutPrev" disabled>이전</button>
+          <button id="tutNext" class="primary">다음</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section 3: Grid ===== -->
+<section id="map">
+  <div class="wrap">
+    <span class="eyebrow reveal">50개 정책 정합 지도</span>
+    <h2 class="sec-title reveal">한눈에 보는 50/50</h2>
+    <p class="sec-lead reveal">셀 1개가 정책 1개입니다. 색은 섹터, 진하기는 <span class="term" data-term="r">정합 강도(r)</span>. 셀을 클릭하면 아래 상세 차트로 이동합니다.</p>
+    <div class="filter-row reveal">
+      <div class="chips" id="secChips"></div>
+      <div class="spacer"></div>
+      <div class="sort-toggle">
+        <span class="lab">정렬</span>
+        <button data-sort="policy" class="active">정책 번호순</button>
+        <button data-sort="r">r 높은 순</button>
+      </div>
+    </div>
+    <div class="grid reveal" id="grid"></div>
+    <div class="grid-legend reveal">
+      <span>정합 약함</span><div class="grad"></div><span>정합 강함</span>
+      <span style="margin-left:8px">· 진할수록 뉴스와 주가의 연동이 뚜렷</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section 4: Sector cards ===== -->
+<section id="sectors">
+  <div class="wrap">
+    <span class="eyebrow reveal">섹터별 반응 설계</span>
+    <h2 class="sec-title reveal">5개 섹터, 각 10개 정책</h2>
+    <p class="sec-lead reveal">섹터마다 정책 뉴스를 읽는 반응 신호와 <span class="term" data-term="lag">반응시차(lag)</span>가 다릅니다. 카드를 클릭하면 정합 지도가 해당 섹터로 필터됩니다.</p>
+    <div class="sector-cards reveal" id="sectorCards"></div>
+  </div>
+</section>
+
+<!-- ===== Section 5: Explorer ===== -->
+<section id="explorer">
+  <div class="wrap">
+    <span class="eyebrow reveal">정책 상세 탐색기</span>
+    <h2 class="sec-title reveal">정책 하나하나 뜯어보기</h2>
+    <p class="sec-lead reveal">정책을 선택하면 뉴스 흐름과 초과수익 흐름을 겹쳐 볼 수 있습니다.</p>
+    <div class="exp-grid reveal">
+      <div class="exp-list-panel">
+        <div class="exp-search"><input type="text" id="expSearch" placeholder="정책명·코드 검색" /></div>
+        <div class="exp-secfilter" id="expSecFilter"></div>
+        <div class="exp-list" id="expList"></div>
+      </div>
+      <div class="exp-chart-panel">
+        <div class="exp-head">
+          <div>
+            <h3 id="expTitle">P08 K칩스법 1차</h3>
+            <div class="subttl" id="expSub"></div>
+          </div>
+          <div class="exp-controls">
+            <div class="toggle-group" id="viewToggle">
+              <button data-view="norm" class="active">정규화 겹침</button>
+              <button data-view="dual">이중축 원본</button>
+            </div>
+            <div class="navbtns">
+              <button id="expPrev" title="이전 정책">‹</button>
+              <button id="expNext" title="다음 정책">›</button>
+            </div>
+          </div>
+        </div>
+        <div id="expChart"></div>
+        <div class="exp-verdict" id="expVerdict"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Section 6: Expert ===== -->
+<section id="expert">
+  <div class="wrap">
+    <span class="eyebrow reveal">전문가용 세부</span>
+    <h2 class="sec-title reveal">전체 결과 · 방법론</h2>
+
+    <div class="acc reveal" id="accTable">
+      <div class="acc-head">50개 정책 전체 결과 테이블 <span class="chev">▾</span></div>
+      <div class="acc-body">
+        <div class="acc-body-inner">
+          <div class="tbl-scroll">
+            <table id="fullTable">
+              <thead><tr>
+                <th data-key="policy_code" class="sortable">코드 <span class="arr">↕</span></th>
+                <th data-key="policy_name" class="sortable">정책명 <span class="arr">↕</span></th>
+                <th data-key="sector" class="sortable">섹터 <span class="arr">↕</span></th>
+                <th data-key="display_label" class="sortable">신호 <span class="arr">↕</span></th>
+                <th data-key="lag" class="sortable">lag <span class="arr">↕</span></th>
+                <th data-key="best_group" class="sortable">주식그룹 <span class="arr">↕</span></th>
+                <th data-key="r" class="sortable sorted">r <span class="arr">↓</span></th>
+                <th data-key="alignment_grade" class="sortable">등급 <span class="arr">↕</span></th>
+                <th data-key="n_ptei" class="sortable">기사 수 <span class="arr">↕</span></th>
+              </tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="acc reveal" id="accMethod">
+      <div class="acc-head">방법론 설명 <span class="chev">▾</span></div>
+      <div class="acc-body">
+        <div class="acc-body-inner method-block">
+          <h4>NLP 신호 정의</h4>
+          <p>정책 관련 뉴스에서 시장 반응 언어를 대형언어모델(LLM)로 추출·점수화한 뒤 시간순으로 누적한 흐름입니다. 섹터별로 시장반응·복합·정책수용·정책전환 등 성격에 맞는 신호를 사용했습니다.</p>
+          <h4><span class="term" data-term="car">CAR</span> 산출 방식</h4>
+          <p>정책 관련 종목군의 수익률에서 시장 전체 수익률을 뺀 초과수익을, 정책 발표일(D0) 기준으로 누적한 값입니다. 시장이 오른 만큼을 제거하고 정책 고유의 영향을 봅니다.</p>
+          <h4><span class="term" data-term="lag">lag</span> 선택 기준</h4>
+          <p>뉴스 반응이 주가에 반영되기까지의 시차입니다. 섹터 특성에 따라 0일·10일·20일 중 정합이 가장 뚜렷한 값을 사용했습니다.</p>
+          <h4>등급 기준</h4>
+          <p>NLP 흐름과 CAR 흐름의 상관계수 <span class="term" data-term="r">r</span>로 정합 강도를 나눕니다. 강한 정합 23개 · 높은 정합 15개 · 보통 정합 8개 · 약한 정합 4개.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="disclaimer reveal">
+      ⚠ 방향 정합은 상관관계이며 인과관계나 수익 보장을 의미하지 않습니다. 본 페이지는 분석 결과를 제시할 뿐 특정 종목의 투자 권유가 아닙니다.
+    </div>
+  </div>
+</section>
+
+<footer>정책 뉴스의 힘 · 50대 정책 방향 정합 · 정책 뉴스 121,954건 기반 분석</footer>
+
+<div class="gtip" id="gtip"></div>
+<div id="termtip"></div>
+
+<script>
+const SECTOR_COLORS = {
+  "반도체":"#2f73bd","금융/증권":"#2a927e","부동산/건설":"#bd6f23",
+  "바이오/제약":"#7b61b6","2차전지/에너지":"#c74335"
+};
+const SECTOR_ORDER = ["반도체","금융/증권","부동산/건설","바이오/제약","2차전지/에너지"];
+const GRADE_COLORS = {"강한 정합":"#1f6b3a","높은 정합":"#2f73bd","보통 정합":"#bd6f23","약한 정합":"#a0530f"};
+const TERMS = {
+  nlp:{t:"NLP 누적흐름",d:"정책 뉴스에서 시장 반응 언어를 AI(자연어처리)로 추출해 시간순으로 누적한 흐름. 뉴스가 정책을 어떻게 받아들였는지를 나타냅니다."},
+  car:{t:"CAR (누적초과수익)",d:"시장 전체가 오른 것을 빼고, 이 정책 관련 주식들이 추가로 더 오른 정도를 누적한 값입니다."},
+  lag:{t:"lag (반응시차)",d:"뉴스 반응이 주가에 반영되기까지 걸리는 시간. lag 0일은 같은 날, lag 20일은 뉴스가 주가보다 약 20일 먼저 움직였다는 뜻입니다."},
+  r:{t:"r (정합 상관계수)",d:"두 흐름이 얼마나 같은 방향으로 함께 움직였는지를 -1~+1로 나타낸 값. 1에 가까울수록 연동이 뚜렷합니다."},
+  d0:{t:"D0 (정책 발표일)",d:"정책이 공식 발표된 날. 차트에서 가로축 0일 지점의 회색 점선입니다."},
+  align:{t:"방향 정합",d:"뉴스 흐름과 초과수익 흐름이 같은 방향(둘 다 상승 또는 둘 다 하락)으로 움직인 상태입니다."}
+};
+
+let DATA=null, POLICIES=[], SECTORS=[], seriesMap=new Map();
+let curSector="all", curSort="policy", expSector="all", expSearch="", curPolicyN=8, curView="norm";
+let tutChart=null, expChart=null;
+
+const fmtInt = n => Number(n).toLocaleString("en-US");
+const fmtR = r => Number(r).toFixed(3);
+
+async function init(){
+  DATA = await fetch("data/data.json").then(r=>r.json());
+  POLICIES = DATA.policy_alignment_status.map(p=>({...p, r:Number(p.r), n_ptei:Number(p.n_ptei), lag:Number(p.lag), policy_n:Number(p.policy_n)}));
+  SECTORS = DATA.sector_recipe;
+  // preprocess plot_series into Map by policy_n
+  for(const row of DATA.plot_series){
+    const pn = Number(row.policy_n);
+    if(!seriesMap.has(pn)) seriesMap.set(pn,{nlp:[],car:[]});
+    seriesMap.get(pn)[row.kind].push([Number(row.cal_day), Number(row.value)]);
+  }
+  for(const [,v] of seriesMap){ v.nlp.sort((a,b)=>a[0]-b[0]); v.car.sort((a,b)=>a[0]-b[0]); }
+
+  buildSecChips(); buildGrid(); buildSectorCards();
+  buildExpFilter(); buildExpList(); selectPolicy(8);
+  buildTable(); initTutorial();
+  bindUI(); initReveal(); initCountUp(); initTermTips();
+}
+
+/* ---------- terminology tooltip ---------- */
+function initTermTips(){
+  const tip=document.getElementById("termtip");
+  document.body.addEventListener("mouseover",e=>{
+    const el=e.target.closest(".term"); if(!el)return;
+    const k=el.dataset.term, o=TERMS[k]; if(!o)return;
+    tip.innerHTML="<b>"+o.t+"</b><br>"+o.d;
+    const rc=el.getBoundingClientRect();
+    tip.classList.add("show");
+    let left=rc.left, top=rc.bottom+8;
+    if(left+290>window.innerWidth) left=window.innerWidth-296;
+    tip.style.left=Math.max(8,left)+"px"; tip.style.top=top+"px";
+  });
+  document.body.addEventListener("mouseout",e=>{ if(e.target.closest(".term")) tip.classList.remove("show"); });
+  document.body.addEventListener("click",e=>{ // mobile tap
+    const el=e.target.closest(".term");
+    if(!el){ tip.classList.remove("show"); return; }
+    const o=TERMS[el.dataset.term]; if(!o)return;
+    tip.innerHTML="<b>"+o.t+"</b><br>"+o.d;
+    const rc=el.getBoundingClientRect();
+    tip.classList.add("show");
+    let left=rc.left; if(left+290>window.innerWidth) left=window.innerWidth-296;
+    tip.style.left=Math.max(8,left)+"px"; tip.style.top=(rc.bottom+8)+"px";
+  });
+}
+
+/* ---------- count up ---------- */
+function initCountUp(){
+  const els=[...document.querySelectorAll(".kpi .num")];
+  const obs=new IntersectionObserver((ents)=>{
+    ents.forEach(en=>{ if(en.isIntersecting){ animCount(en.target); obs.unobserve(en.target); }});
+  },{threshold:.4});
+  els.forEach(e=>obs.observe(e));
+}
+function animCount(el){
+  const target=parseFloat(el.dataset.count), dec=parseInt(el.dataset.dec||"0");
+  const pre=el.dataset.prefix||"", suf=el.dataset.suffix||"";
+  const dur=1100, t0=performance.now();
+  function step(t){
+    let p=Math.min(1,(t-t0)/dur); p=1-Math.pow(1-p,3);
+    let v=target*p;
+    let txt = dec>0 ? v.toFixed(dec) : fmtInt(Math.round(v));
+    el.textContent=pre+txt+suf;
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- reveal ---------- */
+function initReveal(){
+  const obs=new IntersectionObserver((ents)=>{
+    ents.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); obs.unobserve(en.target); }});
+  },{threshold:.12});
+  document.querySelectorAll(".reveal").forEach((el,i)=>{ el.style.transitionDelay=(Math.min(i,4)*40)+"ms"; obs.observe(el); });
+}
+
+/* ---------- sector chips (grid) ---------- */
+function buildSecChips(){
+  const box=document.getElementById("secChips");
+  let html='<button class="chip active" data-all><span class="dot" style="background:#17202b"></span>전체</button>';
+  SECTOR_ORDER.forEach(s=>{
+    html+=`<button class="chip" data-sec="${s}"><span class="dot" style="background:${SECTOR_COLORS[s]}"></span>${s}</button>`;
+  });
+  box.innerHTML=html;
+  box.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{
+    curSector = c.hasAttribute("data-all") ? "all" : c.dataset.sec;
+    box.querySelectorAll(".chip").forEach(x=>x.classList.remove("active"));
+    c.classList.add("active");
+    if(curSector!=="all") c.style.background=SECTOR_COLORS[curSector];
+    box.querySelectorAll(".chip").forEach(x=>{ if(!x.classList.contains("active")) x.style.background=""; });
+    if(curSector==="all") box.querySelector("[data-all]").style.background="";
+    renderGridDim();
+  }));
+}
+
+/* ---------- grid ---------- */
+function buildGrid(){ renderGrid(); }
+function sortedPolicies(){
+  const arr=[...POLICIES];
+  if(curSort==="r") arr.sort((a,b)=>b.r-a.r);
+  else arr.sort((a,b)=>a.policy_n-b.policy_n);
+  return arr;
+}
+function renderGrid(){
+  const g=document.getElementById("grid"); g.innerHTML="";
+  sortedPolicies().forEach(p=>{
+    const base=SECTOR_COLORS[p.sector];
+    const alpha=0.28+0.72*p.r;                 // saturation by r
+    const cell=document.createElement("div");
+    cell.className="cell"; cell.dataset.pn=p.policy_n; cell.dataset.sec=p.sector;
+    cell.style.background=hexA(base,alpha);
+    cell.innerHTML=`${p.policy_code}<span class="rlab">${fmtR(p.r).slice(1)}</span>`;
+    cell.addEventListener("mousemove",e=>showGtip(e,p));
+    cell.addEventListener("mouseleave",hideGtip);
+    cell.addEventListener("click",()=>{ selectPolicy(p.policy_n); document.getElementById("explorer").scrollIntoView({behavior:"smooth"}); });
+    g.appendChild(cell);
+  });
+  renderGridDim();
+}
+function renderGridDim(){
+  document.querySelectorAll("#grid .cell").forEach(c=>{
+    c.classList.toggle("dim", curSector!=="all" && c.dataset.sec!==curSector);
+  });
+}
+function hexA(hex,a){
+  const n=parseInt(hex.slice(1),16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a.toFixed(3)})`;
+}
+function showGtip(e,p){
+  const t=document.getElementById("gtip");
+  t.innerHTML=`<span class="sec-tag" style="background:${SECTOR_COLORS[p.sector]}">${p.sector}</span>
+    <div class="tt">${p.policy_code} ${p.policy_name}</div>
+    <div class="row"><span>정합 상관계수</span><b>r=${fmtR(p.r)}</b></div>
+    <div class="row"><span>등급</span><b>${p.alignment_grade}</b></div>
+    <div class="row"><span>주식그룹</span><b>${p.best_group}</b></div>
+    <div class="row"><span>기사 수</span><b>${fmtInt(p.n_ptei)}건</b></div>`;
+  t.classList.add("show");
+  let left=e.clientX+16, top=e.clientY+16;
+  if(left+260>window.innerWidth) left=e.clientX-260;
+  if(top+160>window.innerHeight) top=e.clientY-160;
+  t.style.left=left+"px"; t.style.top=top+"px";
+}
+function hideGtip(){ document.getElementById("gtip").classList.remove("show"); }
+
+/* ---------- sector cards ---------- */
+function buildSectorCards(){
+  const box=document.getElementById("sectorCards");
+  const plain={
+    "반도체":"정책 발표에 뉴스와 주가가 거의 같은 날 반응합니다.",
+    "금융/증권":"정책 신호가 시장에 스며드는 데 약 20일이 걸립니다.",
+    "부동산/건설":"복합 반응 신호로, 뉴스와 주가가 같은 날 움직입니다.",
+    "바이오/제약":"정책 수용 신호가 약 10일 시차로 주가에 반영됩니다.",
+    "2차전지/에너지":"정책 전환 신호가 약 20일 먼저 주가를 이끕니다."
+  };
+  let html="";
+  SECTOR_ORDER.forEach(s=>{
+    const rec=SECTORS.find(x=>x.sector===s)||{};
+    const inSec=POLICIES.filter(p=>p.sector===s);
+    const avgR=inSec.reduce((a,b)=>a+b.r,0)/inSec.length;
+    const lag=rec.lag, col=SECTOR_COLORS[s];
+    const lagTxt = lag===0?"뉴스와 주가가 같은 날 움직임":`뉴스가 주가보다 약 ${lag}일 먼저 움직임`;
+    html+=`<div class="scard" data-sec="${s}">
+      <div class="bar" style="background:${col}"></div>
+      <div class="sname" style="color:${col}">${s}</div>
+      <div class="big" style="color:${col}">10<small>/10</small></div>
+      <div class="meta">
+        <span>${rec.display_label||""}</span>
+        <span><b>lag ${lag}일</b> · ${lagTxt}</span>
+        <span>섹터 평균 <b>r=${fmtR(avgR)}</b></span>
+      </div>
+      <div class="plain">${plain[s]||""}</div>
+    </div>`;
+  });
+  box.innerHTML=html;
+  box.querySelectorAll(".scard").forEach(c=>c.addEventListener("click",()=>{
+    const s=c.dataset.sec; curSector=s;
+    const chip=document.querySelector(`#secChips [data-sec="${s}"]`);
+    document.querySelectorAll("#secChips .chip").forEach(x=>{x.classList.remove("active"); x.style.background="";});
+    chip.classList.add("active"); chip.style.background=SECTOR_COLORS[s];
+    renderGridDim();
+    document.getElementById("map").scrollIntoView({behavior:"smooth"});
+  }));
+}
+
+/* ---------- explorer list ---------- */
+function buildExpFilter(){
+  const box=document.getElementById("expSecFilter");
+  let html='<button class="mini active" data-all style="background:#17202b;color:#fff;border-color:transparent">전체</button>';
+  SECTOR_ORDER.forEach(s=>html+=`<button class="mini" data-sec="${s}">${s}</button>`);
+  box.innerHTML=html;
+  box.querySelectorAll(".mini").forEach(b=>b.addEventListener("click",()=>{
+    expSector=b.hasAttribute("data-all")?"all":b.dataset.sec;
+    box.querySelectorAll(".mini").forEach(x=>{x.classList.remove("active"); x.style.background="#fff"; x.style.color="var(--sub)"; x.style.borderColor="var(--line)";});
+    b.classList.add("active");
+    const c=expSector==="all"?"#17202b":SECTOR_COLORS[expSector];
+    b.style.background=c; b.style.color="#fff"; b.style.borderColor="transparent";
+    buildExpList();
+  }));
+}
+function buildExpList(){
+  const box=document.getElementById("expList");
+  const q=expSearch.trim().toLowerCase();
+  const list=POLICIES.filter(p=>{
+    if(expSector!=="all"&&p.sector!==expSector) return false;
+    if(q&&!(p.policy_name.toLowerCase().includes(q)||p.policy_code.toLowerCase().includes(q))) return false;
+    return true;
+  });
+  box.innerHTML = list.map(p=>{
+    const col=SECTOR_COLORS[p.sector];
+    return `<div class="pol-item ${p.policy_n===curPolicyN?'active':''}" data-pn="${p.policy_n}">
+      <span class="code" style="background:${col}">${p.policy_code}</span>
+      <span class="nm">${p.policy_name}</span>
+      <span class="mbar"><span style="width:${Math.round(p.r*100)}%;background:${col}"></span></span>
+    </div>`;
+  }).join("") || `<div style="padding:24px;text-align:center;color:var(--sub);font-size:13px">검색 결과가 없습니다</div>`;
+  box.querySelectorAll(".pol-item").forEach(it=>it.addEventListener("click",()=>selectPolicy(Number(it.dataset.pn))));
+}
+
+/* ---------- explorer chart ---------- */
+function selectPolicy(pn){
+  curPolicyN=pn;
+  const p=POLICIES.find(x=>x.policy_n===pn);
+  document.getElementById("expTitle").textContent=`${p.policy_code} ${p.policy_name}`;
+  document.getElementById("expSub").innerHTML=
+    `${p.sector} · ${p.display_label} · lag ${p.lag}일 · ${p.best_group} · r=${fmtR(p.r)}`;
+  document.querySelectorAll("#expList .pol-item").forEach(it=>it.classList.toggle("active",Number(it.dataset.pn)===pn));
+  // ensure visible in list
+  const active=document.querySelector("#expList .pol-item.active");
+  if(active) active.scrollIntoView({block:"nearest"});
+  renderExpChart();
+  renderVerdict(p);
+}
+function renderVerdict(p){
+  const g=p.alignment_grade; let msg;
+  if(g==="강한 정합") msg=`뉴스 흐름이 초과수익 방향을 매우 뚜렷하게 앞서 보여준 사례입니다.`;
+  else if(g==="높은 정합") msg=`뉴스 흐름과 초과수익 방향의 연동이 분명하게 나타난 사례입니다.`;
+  else if(g==="보통 정합") msg=`방향은 일치하며 어느 정도 연동이 관찰되는 사례입니다.`;
+  else msg=`방향은 일치하지만 연동 강도는 낮은 사례입니다.`;
+  document.getElementById("expVerdict").innerHTML=
+    `<b>이 차트가 말하는 것 —</b> ${msg} (등급: ${g}, r=${fmtR(p.r)})`;
+}
+function minmax(arr){
+  const vs=arr.map(d=>d[1]); const mn=Math.min(...vs), mx=Math.max(...vs);
+  const rng=(mx-mn)||1;
+  return arr.map(d=>[d[0],(d[1]-mn)/rng]);
+}
+function renderExpChart(){
+  if(!expChart) expChart=echarts.init(document.getElementById("expChart"));
+  const p=POLICIES.find(x=>x.policy_n===curPolicyN);
+  const s=seriesMap.get(curPolicyN);
+  const lag=p.lag;
+  const lagMark = lag>0 ? {
+    type:"line", silent:true, symbol:"none", lineStyle:{opacity:0},
+    markArea:{silent:true, itemStyle:{color:"rgba(47,115,189,.07)"},
+      data:[[{xAxis:0,name:`뉴스가 ${lag}일 먼저 움직인 구간`},{xAxis:lag}]],
+      label:{show:true,position:"insideTop",color:"#5a6675",fontSize:11,fontWeight:600}}
+  } : null;
+
+  const d0line = {
+    type:"line", silent:true, symbol:"none", lineStyle:{opacity:0}, data:[],
+    markLine:{silent:true, symbol:"none",
+      lineStyle:{color:"#8a94a3",type:"dashed",width:1.5},
+      label:{show:true,formatter:"정책 발표 D0",color:"#8a94a3",fontSize:11,fontWeight:700,position:"start"},
+      data:[{xAxis:0}]}
+  };
+
+  let series, yAxis;
+  if(curView==="norm"){
+    series=[
+      {name:"NLP 누적흐름",type:"line",smooth:true,symbol:"none",data:minmax(s.nlp),
+        lineStyle:{width:2.6,color:"#2f73bd"},itemStyle:{color:"#2f73bd"}},
+      {name:"정책주 CAR",type:"line",smooth:true,symbol:"none",data:minmax(s.car),
+        lineStyle:{width:2.6,color:"#c74335"},itemStyle:{color:"#c74335"}},
+    ];
+    yAxis=[{type:"value",name:"정규화(0~1)",min:0,max:1,axisLabel:{color:"#5a6675"},
+      splitLine:{lineStyle:{color:"#d7dde5"}},nameTextStyle:{color:"#5a6675",fontSize:11}}];
+  } else {
+    series=[
+      {name:"NLP 누적흐름",type:"line",smooth:true,symbol:"none",yAxisIndex:0,data:s.nlp,
+        lineStyle:{width:2.6,color:"#2f73bd"},itemStyle:{color:"#2f73bd"}},
+      {name:"정책주 CAR",type:"line",smooth:true,symbol:"none",yAxisIndex:1,data:s.car,
+        lineStyle:{width:2.6,color:"#c74335"},itemStyle:{color:"#c74335"}},
+    ];
+    yAxis=[
+      {type:"value",name:"NLP",position:"left",axisLabel:{color:"#2f73bd"},
+        splitLine:{lineStyle:{color:"#d7dde5"}},nameTextStyle:{color:"#2f73bd",fontSize:11}},
+      {type:"value",name:"CAR",position:"right",axisLabel:{color:"#c74335"},
+        splitLine:{show:false},nameTextStyle:{color:"#c74335",fontSize:11}}
+    ];
+  }
+  series.push(d0line);
+  if(lagMark) series.push(lagMark);
+
+  expChart.setOption({
+    animationDuration:400,
+    grid:{left:52,right:curView==="dual"?52:20,top:30,bottom:44},
+    tooltip:{trigger:"axis",axisPointer:{type:"cross",lineStyle:{color:"#8a94a3"}},
+      backgroundColor:"#fff",borderColor:"#e4e9f0",textStyle:{color:"#17202b",fontSize:12},
+      formatter:(ps)=>{
+        let day=ps[0].axisValue;
+        let out=`<b>발표 ${day>=0?'+':''}${day}일</b>`;
+        ps.forEach(x=>{ if(x.seriesName==="NLP 누적흐름"||x.seriesName==="정책주 CAR")
+          out+=`<br>${x.marker}${x.seriesName}: <b>${Number(x.value[1]).toFixed(3)}</b>`; });
+        return out;
+      }},
+    legend:{data:["NLP 누적흐름","정책주 CAR"],top:2,right:0,textStyle:{color:"#5a6675",fontSize:12},itemWidth:18,itemHeight:3},
+    xAxis:{type:"value",min:-30,max:90,name:"정책 발표일 기준 경과일",nameLocation:"middle",nameGap:28,
+      nameTextStyle:{color:"#5a6675",fontSize:11},axisLabel:{color:"#5a6675",
+      formatter:v=>v===0?"D0":(v>0?"+"+v:v)},splitLine:{lineStyle:{color:"#eef1f6"}},
+      axisLine:{lineStyle:{color:"#d7dde5"}}},
+    yAxis, series
+  },true);
+}
+
+/* ---------- tutorial ---------- */
+let tutStep=0;
+function initTutorial(){
+  tutChart=echarts.init(document.getElementById("tutChart"));
+  renderTut();
+  document.querySelectorAll(".tut-step").forEach(st=>st.addEventListener("click",()=>{ tutStep=Number(st.dataset.step); renderTut(); }));
+  document.getElementById("tutPrev").addEventListener("click",()=>{ if(tutStep>0){tutStep--;renderTut();} });
+  document.getElementById("tutNext").addEventListener("click",()=>{ if(tutStep<2){tutStep++;renderTut();} });
+}
+function renderTut(){
+  document.querySelectorAll(".tut-step").forEach(st=>st.classList.toggle("active",Number(st.dataset.step)<=tutStep));
+  document.getElementById("tutPrev").disabled=tutStep===0;
+  document.getElementById("tutNext").disabled=tutStep===2;
+  const s=seriesMap.get(23);
+  const series=[];
+  // step0: only D0 line
+  const d0={type:"line",silent:true,symbol:"none",lineStyle:{opacity:0},data:[],
+    markLine:{silent:true,symbol:"none",lineStyle:{color:"#8a94a3",type:"dashed",width:1.5},
+      label:{show:true,formatter:"정책 발표 D0",color:"#8a94a3",fontSize:11,fontWeight:700,position:"start"},
+      data:[{xAxis:0}]}};
+  series.push(d0);
+  if(tutStep>=1) series.push({name:"NLP 누적흐름",type:"line",smooth:true,symbol:"none",data:minmax(s.nlp),
+    lineStyle:{width:3,color:"#2f73bd"},itemStyle:{color:"#2f73bd"},animationDuration:600});
+  if(tutStep>=2) series.push({name:"정책주 CAR",type:"line",smooth:true,symbol:"none",data:minmax(s.car),
+    lineStyle:{width:3,color:"#c74335"},itemStyle:{color:"#c74335"},animationDuration:600});
+  tutChart.setOption({
+    grid:{left:44,right:18,top:20,bottom:40},
+    tooltip:{trigger:"axis",axisPointer:{type:"cross",lineStyle:{color:"#8a94a3"}},
+      backgroundColor:"#fff",borderColor:"#e4e9f0",textStyle:{color:"#17202b",fontSize:12}},
+    xAxis:{type:"value",min:-30,max:90,name:"경과일",nameLocation:"middle",nameGap:26,
+      nameTextStyle:{color:"#5a6675",fontSize:11},axisLabel:{color:"#5a6675",formatter:v=>v===0?"D0":(v>0?"+"+v:v)},
+      splitLine:{lineStyle:{color:"#eef1f6"}},axisLine:{lineStyle:{color:"#d7dde5"}}},
+    yAxis:{type:"value",min:0,max:1,name:"정규화",axisLabel:{color:"#5a6675"},
+      splitLine:{lineStyle:{color:"#d7dde5"}},nameTextStyle:{color:"#5a6675",fontSize:11}},
+    legend:{data:["NLP 누적흐름","정책주 CAR"],top:0,right:0,textStyle:{color:"#5a6675",fontSize:12},itemWidth:18,itemHeight:3},
+    series
+  },true);
+}
+
+/* ---------- table ---------- */
+let tblSort={key:"r",dir:-1};
+function buildTable(){ renderTable(); bindTableSort(); }
+function renderTable(){
+  const tb=document.querySelector("#fullTable tbody");
+  const arr=[...POLICIES].sort((a,b)=>{
+    let va=a[tblSort.key], vb=b[tblSort.key];
+    if(typeof va==="string") return tblSort.dir*va.localeCompare(vb,"ko");
+    return tblSort.dir*(va-vb);
+  });
+  tb.innerHTML=arr.map(p=>{
+    const col=SECTOR_COLORS[p.sector], gc=GRADE_COLORS[p.alignment_grade];
+    return `<tr>
+      <td><span class="code" style="background:${col}">${p.policy_code}</span></td>
+      <td style="font-weight:600">${p.policy_name}</td>
+      <td>${p.sector}</td>
+      <td style="color:var(--sub)">${p.display_label}</td>
+      <td>lag ${p.lag}일</td>
+      <td style="color:var(--sub)">${p.best_group}</td>
+      <td style="font-weight:800">${fmtR(p.r)}</td>
+      <td><span class="badge" style="background:${gc}22;color:${gc}">${p.alignment_grade}</span></td>
+      <td>${fmtInt(p.n_ptei)}건</td>
+    </tr>`;
+  }).join("");
+}
+function bindTableSort(){
+  document.querySelectorAll("#fullTable th.sortable").forEach(th=>th.addEventListener("click",()=>{
+    const k=th.dataset.key;
+    if(tblSort.key===k) tblSort.dir*=-1; else { tblSort.key=k; tblSort.dir=(k==="policy_name"||k==="sector"||k==="policy_code")?1:-1; }
+    document.querySelectorAll("#fullTable th").forEach(x=>{x.classList.remove("sorted"); x.querySelector(".arr").textContent="↕";});
+    th.classList.add("sorted"); th.querySelector(".arr").textContent=tblSort.dir<0?"↓":"↑";
+    renderTable();
+  }));
+}
+
+/* ---------- UI bindings ---------- */
+function bindUI(){
+  // hero collapse
+  const hc=document.getElementById("heroCollapse");
+  hc.querySelector("button").addEventListener("click",()=>{
+    hc.classList.toggle("open");
+    const b=hc.querySelector(".body");
+    b.style.maxHeight=hc.classList.contains("open")?b.scrollHeight+"px":"0";
+  });
+  // sort toggle
+  document.querySelectorAll(".sort-toggle button").forEach(b=>b.addEventListener("click",()=>{
+    curSort=b.dataset.sort;
+    document.querySelectorAll(".sort-toggle button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active"); renderGrid();
+  }));
+  // explorer search
+  document.getElementById("expSearch").addEventListener("input",e=>{ expSearch=e.target.value; buildExpList(); });
+  // view toggle
+  document.querySelectorAll("#viewToggle button").forEach(b=>b.addEventListener("click",()=>{
+    curView=b.dataset.view;
+    document.querySelectorAll("#viewToggle button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active"); renderExpChart();
+  }));
+  // prev/next
+  document.getElementById("expPrev").addEventListener("click",()=>{ const n=curPolicyN>1?curPolicyN-1:50; selectPolicy(n); });
+  document.getElementById("expNext").addEventListener("click",()=>{ const n=curPolicyN<50?curPolicyN+1:1; selectPolicy(n); });
+  // accordions
+  document.querySelectorAll(".acc").forEach(acc=>{
+    acc.querySelector(".acc-head").addEventListener("click",()=>{
+      acc.classList.toggle("open");
+      const b=acc.querySelector(".acc-body");
+      b.style.maxHeight=acc.classList.contains("open")?b.scrollHeight+"px":"0";
+    });
+  });
+  // nav mobile
+  document.querySelector(".nav-toggle").addEventListener("click",()=>document.getElementById("navlist").classList.toggle("open"));
+  document.querySelectorAll("#navlist a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navlist").classList.remove("open")));
+  // nav active on scroll
+  const secs=[...document.querySelectorAll("section")];
+  const navObs=new IntersectionObserver((ents)=>{
+    ents.forEach(en=>{ if(en.isIntersecting){
+      document.querySelectorAll("#navlist a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+en.target.id));
+    }});
+  },{rootMargin:"-45% 0px -50% 0px"});
+  secs.forEach(s=>navObs.observe(s));
+  // resize charts
+  window.addEventListener("resize",()=>{ tutChart&&tutChart.resize(); expChart&&expChart.resize(); });
+}
+
+init();
+</script>
+</body>
+</html>

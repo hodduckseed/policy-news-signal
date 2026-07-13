@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>반도체 정책 10개 — 뉴스가 방향을 맞혔다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+  :root{
+    --nlp:#2f73bd; --car:#c74335; --d0:#8a94a3; --grid:#eef1f6;
+    --ink:#17202b; --sub:#5a6675; --mut:#8a94a3;
+    --bg:#f7f8fa; --card:#ffffff; --line:#e4e9f0;
+    --shadow:0 1px 2px rgba(23,32,43,.05),0 8px 28px rgba(23,32,43,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.55;
+    -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+  }
+  .page{max-width:1060px; margin:0 auto; padding:40px 24px 64px}
+
+  /* ---------- header ---------- */
+  .sector-tag{
+    display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700;
+    color:var(--nlp); background:#eaf1fa; padding:6px 14px; border-radius:999px; margin-bottom:16px;
+  }
+  .sector-tag i{width:8px;height:8px;border-radius:50%;background:var(--nlp)}
+  h1{font-size:clamp(26px,4.2vw,38px); font-weight:800; letter-spacing:-.035em; line-height:1.25}
+  h1 b{color:var(--nlp)}
+  .lede{color:var(--sub); font-size:16px; margin-top:10px; max-width:640px}
+  .statrow{display:flex; gap:28px; flex-wrap:wrap; margin:26px 0 34px}
+  .stat .v{font-size:26px; font-weight:800; letter-spacing:-.02em}
+  .stat .v em{font-style:normal; font-size:.62em; color:var(--sub); font-weight:700}
+  .stat .k{font-size:12.5px; color:var(--sub); font-weight:600; margin-top:1px}
+
+  /* ---------- main chart card ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:26px 28px 18px;
+  }
+  .card-head{display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap}
+  .pol-title{font-size:20px; font-weight:800; letter-spacing:-.02em; display:flex; align-items:center; gap:10px}
+  .pol-title .code{
+    font-size:12px; font-weight:800; color:#fff; background:var(--nlp);
+    padding:3px 9px; border-radius:7px; letter-spacing:0;
+  }
+  .pol-meta{font-size:13px; color:var(--sub); margin-top:4px}
+  .pol-meta b{color:var(--ink); font-weight:700}
+  .controls{display:flex; gap:8px; align-items:center}
+  .btn{
+    border:1px solid var(--line); background:#fff; border-radius:10px; cursor:pointer;
+    font-family:inherit; font-size:13px; font-weight:700; color:var(--ink);
+    padding:9px 14px; display:inline-flex; align-items:center; gap:7px; transition:.15s;
+  }
+  .btn:hover{background:var(--bg)}
+  .btn.play svg{width:12px;height:12px}
+  .seg{display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  .seg button{
+    border:none; background:#fff; font-family:inherit; font-size:12.5px; font-weight:700;
+    color:var(--sub); padding:9px 13px; cursor:pointer;
+  }
+  .seg button.on{background:var(--ink); color:#fff}
+
+  .legend{display:flex; gap:18px; margin:14px 2px 0; font-size:13px; color:var(--sub); font-weight:600}
+  .legend .key{display:inline-flex; align-items:center; gap:7px}
+  .legend .sw{width:18px; height:3px; border-radius:2px; display:inline-block}
+
+  #big{width:100%; height:400px}
+  #bigSplit{width:100%; height:400px; display:none}
+
+  .story{
+    margin:4px 2px 10px; padding:14px 18px; background:#f2f6fb; border-radius:12px;
+    font-size:14.5px; line-height:1.6; border-left:4px solid var(--nlp);
+  }
+  .story b{font-weight:800}
+
+  /* ---------- thumbnails ---------- */
+  .thumbs-head{margin:34px 0 12px; display:flex; align-items:baseline; gap:12px; flex-wrap:wrap}
+  .thumbs-head h2{font-size:17px; font-weight:800}
+  .thumbs-head span{font-size:13px; color:var(--sub)}
+  .thumbs{display:grid; grid-template-columns:repeat(5,1fr); gap:12px}
+  .thumb{
+    background:var(--card); border:1.5px solid var(--line); border-radius:14px;
+    padding:12px 12px 8px; cursor:pointer; transition:.18s; position:relative;
+  }
+  .thumb:hover{transform:translateY(-3px); box-shadow:var(--shadow); border-color:#c9d6e6}
+  .thumb.on{border-color:var(--nlp); box-shadow:0 4px 18px rgba(47,115,189,.16)}
+  .thumb .t-code{font-size:11px; font-weight:800; color:var(--mut); letter-spacing:.02em}
+  .thumb.on .t-code{color:var(--nlp)}
+  .thumb .t-name{
+    font-size:12.5px; font-weight:700; margin:1px 0 6px; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis;
+  }
+  .thumb svg{width:100%; height:52px; display:block}
+  .thumb .t-r{display:flex; align-items:center; gap:6px; margin-top:7px}
+  .thumb .t-r .bar{flex:1; height:4px; border-radius:2px; background:var(--grid); overflow:hidden}
+  .thumb .t-r .bar i{display:block; height:100%; background:var(--nlp); border-radius:2px}
+  .thumb .t-r .val{font-size:11px; font-weight:700; color:var(--sub); font-variant-numeric:tabular-nums}
+
+  .foot{
+    margin-top:36px; font-size:12.5px; color:var(--mut); line-height:1.6;
+    border-top:1px solid var(--line); padding-top:18px;
+  }
+  @media(max-width:860px){ .thumbs{grid-template-columns:repeat(2,1fr)} #big,#bigSplit{height:340px} }
+  @media(max-width:520px){
+    .page{padding:28px 14px 48px}
+    .card{padding:18px 16px 12px; border-radius:16px}
+    .statrow{gap:18px}
+    .stat .v{font-size:21px}
+    #big,#bigSplit{height:300px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="sector-tag"><i></i>반도체 섹터 미리보기</div>
+  <h1>반도체 정책 10개,<br><b>10번 모두</b> 뉴스가 주가의 방향을 맞혔다</h1>
+  <p class="lede">정책 발표 전후 뉴스의 반응 흐름(파란 선)과 반도체 정책주의 시장 대비 초과수익(붉은 선)을 겹쳐 보면, 두 선이 같은 방향으로 움직입니다. 아래 카드를 눌러 정책별로 확인해 보세요.</p>
+
+  <div class="statrow">
+    <div class="stat"><div class="v">10<em>/10</em></div><div class="k">방향 정합</div></div>
+    <div class="stat"><div class="v">18,534<em>건</em></div><div class="k">분석한 정책 뉴스</div></div>
+    <div class="stat"><div class="v">r=0.718</div><div class="k">평균 정합 강도</div></div>
+    <div class="stat"><div class="v">같은 날<em> (lag 0일)</em></div><div class="k">뉴스·주가 반응 시차</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div>
+        <div class="pol-title"><span class="code" id="polCode">P08</span><span id="polName">K칩스법 1차</span></div>
+        <div class="pol-meta" id="polMeta"></div>
+      </div>
+      <div class="controls">
+        <button class="btn play" id="playBtn">
+          <svg viewBox="0 0 12 12" fill="currentColor"><path d="M2 1.5v9l8-4.5z"/></svg> 흐름 재생
+        </button>
+        <div class="seg" id="viewSeg">
+          <button data-v="overlay" class="on">겹쳐 보기</button>
+          <button data-v="split">원본값 분리 보기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="key"><span class="sw" style="background:var(--nlp)"></span>뉴스 반응 흐름 (NLP 누적)</span>
+      <span class="key"><span class="sw" style="background:var(--car)"></span>정책주 초과수익 (CAR 누적)</span>
+      <span class="key"><span class="sw" style="background:var(--d0); height:1px; border-top:2px dashed var(--d0); border-radius:0"></span>정책 발표일 D0</span>
+    </div>
+
+    <div id="big"></div>
+    <div id="bigSplit"></div>
+
+    <div class="story" id="story"></div>
+  </div>
+
+  <div class="thumbs-head">
+    <h2>반도체 정책 10개 전부 보기</h2>
+    <span>카드를 클릭하면 위 차트가 바뀝니다 · 막대는 정합 강도 r</span>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+
+  <div class="foot">
+    두 선은 각각 0~1로 정규화해 방향을 비교하기 쉽게 겹쳐 그린 것입니다(원본 단위는 "원본값 분리 보기"에서 확인).
+    방향 정합은 상관관계이며 인과관계나 수익 보장을 의미하지 않습니다. 본 화면은 특정 종목에 대한 투자 권유가 아닙니다.
+  </div>
+
+</div>
+
+<script>
+const NLP="#2f73bd", CAR="#c74335", D0C="#8a94a3";
+let POLS=[], SER=new Map(), cur=8, view="overlay";
+let big=null, bigSplit=null;
+
+const fmtInt=n=>Number(n).toLocaleString("en-US");
+const fmtR=r=>Number(r).toFixed(3);
+
+async function init(){
+  const d=await fetch("data/data.json").then(r=>r.json());
+  POLS=d.policy_alignment_status.filter(p=>p.sector==="반도체")
+    .map(p=>({...p,r:+p.r,n_ptei:+p.n_ptei,policy_n:+p.policy_n}))
+    .sort((a,b)=>a.policy_n-b.policy_n);
+  for(const row of d.plot_series){
+    const pn=+row.policy_n;
+    if(pn>10) continue;                       // semiconductor = policy 1..10
+    if(!SER.has(pn)) SER.set(pn,{nlp:[],car:[]});
+    SER.get(pn)[row.kind].push([+row.cal_day,+row.value]);
+  }
+  for(const[,v]of SER){v.nlp.sort((a,b)=>a[0]-b[0]);v.car.sort((a,b)=>a[0]-b[0]);}
+
+  big=echarts.init(document.getElementById("big"));
+  bigSplit=echarts.init(document.getElementById("bigSplit"));
+  buildThumbs();
+  select(8,false);
+  bindUI();
+  window.addEventListener("resize",()=>{big.resize();bigSplit.resize();});
+}
+
+function norm(arr){
+  const vs=arr.map(d=>d[1]),mn=Math.min(...vs),mx=Math.max(...vs),rg=(mx-mn)||1;
+  return arr.map(d=>[d[0],(d[1]-mn)/rg]);
+}
+
+/* ---------- big chart ---------- */
+function baseX(){
+  return {type:"value",min:-30,max:90,
+    axisLabel:{color:"#8a94a3",fontSize:11,formatter:v=>v===0?"발표일":(v>0?"+"+v+"일":v+"일")},
+    splitLine:{show:false}, axisLine:{lineStyle:{color:"#e4e9f0"}}, axisTick:{show:false}};
+}
+function d0Series(){
+  return {type:"line",silent:true,symbol:"none",data:[],lineStyle:{opacity:0},
+    markLine:{silent:true,symbol:"none",
+      lineStyle:{color:D0C,type:"dashed",width:1.4},
+      label:{show:false}, data:[{xAxis:0}]}};
+}
+function lineSeries(name,color,data,animate){
+  return {name,type:"line",smooth:.25,symbol:"none",data,
+    lineStyle:{width:2,color,cap:"round",join:"round"},
+    itemStyle:{color},
+    endLabel:{show:true,formatter:name==="뉴스 반응"?"뉴스":"초과수익",
+      color:"#5a6675",fontSize:12,fontWeight:700,distance:8},
+    labelLayout:{moveOverlap:"shiftY"},
+    animationDuration:animate?2200:400, animationEasing:"cubicOut"};
+}
+function tooltipOpt(){
+  return {trigger:"axis",
+    axisPointer:{type:"line",lineStyle:{color:D0C,width:1}},
+    backgroundColor:"#fff",borderColor:"#e4e9f0",padding:[10,14],
+    textStyle:{color:"#17202b",fontSize:12.5},
+    formatter:ps=>{
+      const day=ps[0].axisValue;
+      let out=`<div style="font-weight:800;margin-bottom:4px">발표 ${day==0?"당일":(day>0?"+"+day+"일":day+"일")}</div>`;
+      ps.forEach(x=>{
+        if(!x.seriesName||x.seriesName==="d0")return;
+        if(x.value==null)return;
+        out+=`<div style="display:flex;align-items:center;gap:7px;margin-top:2px">
+          <span style="width:14px;height:3px;border-radius:2px;background:${x.color}"></span>
+          <b style="font-variant-numeric:tabular-nums">${(+x.value[1]).toFixed(3)}</b>
+          <span style="color:#8a94a3">${x.seriesName}</span></div>`;
+      });
+      return out;
+    }};
+}
+function renderBig(animate){
+  const s=SER.get(cur);
+  big.setOption({
+    grid:{left:40,right:74,top:18,bottom:34},
+    tooltip:tooltipOpt(),
+    xAxis:baseX(),
+    yAxis:{type:"value",min:0,max:1,
+      axisLabel:{show:false}, splitLine:{lineStyle:{color:"#eef1f6",width:1}},
+      axisLine:{show:false}, axisTick:{show:false}},
+    series:[
+      lineSeries("뉴스 반응",NLP,norm(s.nlp),animate),
+      lineSeries("초과수익",CAR,norm(s.car),animate),
+      d0Series()
+    ]
+  },true);
+}
+function renderSplit(){
+  const s=SER.get(cur);
+  const axisCommon={axisLabel:{color:"#8a94a3",fontSize:10.5},
+    splitLine:{lineStyle:{color:"#eef1f6"}},axisLine:{show:false},axisTick:{show:false}};
+  bigSplit.setOption({
+    grid:[{left:56,right:20,top:26,height:"32%"},{left:56,right:20,top:"58%",height:"32%"}],
+    tooltip:tooltipOpt(),
+    axisPointer:{link:[{xAxisIndex:"all"}]},
+    xAxis:[
+      {...baseX(),gridIndex:0,axisLabel:{show:false}},
+      {...baseX(),gridIndex:1}
+    ],
+    yAxis:[
+      {type:"value",gridIndex:0,name:"NLP 누적 (지수)",nameTextStyle:{color:NLP,fontSize:11,fontWeight:700,align:"left"},...axisCommon},
+      {type:"value",gridIndex:1,name:"CAR 누적 (배수)",nameTextStyle:{color:CAR,fontSize:11,fontWeight:700,align:"left"},...axisCommon}
+    ],
+    series:[
+      {name:"뉴스 반응",type:"line",smooth:.25,symbol:"none",xAxisIndex:0,yAxisIndex:0,data:s.nlp,
+        lineStyle:{width:2,color:NLP},itemStyle:{color:NLP},
+        markLine:{silent:true,symbol:"none",lineStyle:{color:D0C,type:"dashed",width:1.2},label:{show:false},data:[{xAxis:0}]}},
+      {name:"초과수익",type:"line",smooth:.25,symbol:"none",xAxisIndex:1,yAxisIndex:1,data:s.car,
+        lineStyle:{width:2,color:CAR},itemStyle:{color:CAR},
+        markLine:{silent:true,symbol:"none",lineStyle:{color:D0C,type:"dashed",width:1.2},label:{show:false},data:[{xAxis:0}]}}
+    ]
+  },true);
+}
+
+/* ---------- story ---------- */
+function story(p){
+  const s=SER.get(p.policy_n);
+  const nlpEnd=s.nlp[s.nlp.length-1][1], nlpStart=s.nlp[0][1];
+  const carEnd=s.car[s.car.length-1][1];
+  const dir=nlpEnd>=nlpStart?"긍정적":"부정적";
+  const carDir=carEnd>=0?"플러스":"마이너스";
+  const grade=p.alignment_grade;
+  let strength;
+  if(grade==="강한 정합") strength="두 선이 거의 겹칠 만큼 뚜렷하게";
+  else if(grade==="높은 정합") strength="큰 흐름이 분명하게";
+  else if(grade==="보통 정합") strength="전체 방향이";
+  else strength="방향만";
+  return `<b>${p.policy_name}</b> — 뉴스는 이 정책을 <b>${dir}</b>으로 받아들였고, 발표 90일 후 정책주 초과수익도 <b>${carDir}</b>로 마감했습니다. 두 흐름이 ${strength} 같은 방향입니다 (정합 강도 r=${fmtR(p.r)}, ${grade} · 기사 ${fmtInt(p.n_ptei)}건).`;
+}
+
+/* ---------- thumbnails ---------- */
+function sparkSVG(pn){
+  const s=SER.get(pn), W=180, H=52, P=3;
+  const toPath=(arr)=>{
+    const n=norm(arr);
+    return n.map((d,i)=>{
+      const x=P+(d[0]+30)/120*(W-2*P);
+      const y=H-P-d[1]*(H-2*P);
+      return (i?"L":"M")+x.toFixed(1)+","+y.toFixed(1);
+    }).join("");
+  };
+  const d0x=P+(0+30)/120*(W-2*P);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <line x1="${d0x}" y1="2" x2="${d0x}" y2="${H-2}" stroke="#d7dde5" stroke-width="1" stroke-dasharray="3 3"/>
+    <path d="${toPath(s.nlp)}" fill="none" stroke="${NLP}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="${toPath(s.car)}" fill="none" stroke="${CAR}" stroke-width="1.8" stroke-linecap="round"/>
+  </svg>`;
+}
+function buildThumbs(){
+  const box=document.getElementById("thumbs");
+  box.innerHTML=POLS.map(p=>`
+    <div class="thumb ${p.policy_n===cur?"on":""}" data-pn="${p.policy_n}" title="${p.policy_name}">
+      <div class="t-code">${p.policy_code}</div>
+      <div class="t-name">${p.policy_name}</div>
+      ${sparkSVG(p.policy_n)}
+      <div class="t-r"><span class="bar"><i style="width:${Math.round(p.r*100)}%"></i></span><span class="val">${fmtR(p.r)}</span></div>
+    </div>`).join("");
+  box.querySelectorAll(".thumb").forEach(t=>t.addEventListener("click",()=>select(+t.dataset.pn,true)));
+}
+
+/* ---------- select & UI ---------- */
+function select(pn,animate){
+  cur=pn;
+  const p=POLS.find(x=>x.policy_n===pn);
+  document.getElementById("polCode").textContent=p.policy_code;
+  document.getElementById("polName").textContent=p.policy_name;
+  document.getElementById("polMeta").innerHTML=
+    `정책주 그룹 <b>${p.best_group}</b> · 정합 강도 <b>r=${fmtR(p.r)}</b> (${p.alignment_grade}) · 뉴스 ${fmtInt(p.n_ptei)}건`;
+  document.getElementById("story").innerHTML=story(p);
+  document.querySelectorAll(".thumb").forEach(t=>t.classList.toggle("on",+t.dataset.pn===pn));
+  if(view==="overlay") renderBig(animate); else renderSplit();
+}
+function bindUI(){
+  document.getElementById("playBtn").addEventListener("click",()=>{
+    if(view!=="overlay"){setView("overlay");}
+    big.clear(); renderBig(true);
+  });
+  document.querySelectorAll("#viewSeg button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.v)));
+}
+function setView(v){
+  view=v;
+  document.querySelectorAll("#viewSeg button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
+  const ov=v==="overlay";
+  document.getElementById("big").style.display=ov?"block":"none";
+  document.getElementById("bigSplit").style.display=ov?"none":"block";
+  if(ov){renderBig(false);big.resize();} else {renderSplit();bigSplit.resize();}
+}
+init();
+</script>
+</body>
+</html>
